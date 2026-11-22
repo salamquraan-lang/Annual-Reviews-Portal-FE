@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CriteriaPanel } from '../components/CriteriaPanel';
 import { QuestionsPanel } from '../components/QuestionsPanel';
+import { ReviewFormsModal } from '../components/ReviewFormsModal';
 
 type Tab = 'questions' | 'criteria';
 
@@ -8,6 +9,7 @@ type Tab = 'questions' | 'criteria';
 export function QuestionBankPage() {
 	const [tab, setTab] = useState<Tab>('questions');
 	const [creating, setCreating] = useState(false);
+	const [pickingForms, setPickingForms] = useState(false);
 	// Kept here so "show the questions of this criterion" can switch tabs and filter at once.
 	const [criterionId, setCriterionId] = useState<number | ''>('');
 
@@ -44,6 +46,9 @@ export function QuestionBankPage() {
 							Criteria
 						</button>
 					</div>
+					<button type="button" className="button" onClick={() => setPickingForms(true)}>
+						Review forms
+					</button>
 					<button type="button" className="button button--primary" onClick={() => setCreating(true)}>
 						{tab === 'questions' ? 'New question' : 'New criterion'}
 					</button>
@@ -68,6 +73,8 @@ export function QuestionBankPage() {
 					onShowQuestions={showQuestionsOf}
 				/>
 			)}
+
+			{pickingForms && <ReviewFormsModal onClose={() => setPickingForms(false)} />}
 		</>
 	);
 }
