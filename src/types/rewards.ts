@@ -7,7 +7,7 @@ export interface BandInput {
 	bonusPct: number;
 }
 
-/** A reward band: from minScore (included) to maxScore (not included, except 5.00). */
+/** A reward band: from minScore (included) to maxScore (not included, except 10.00). Scores out of 10. */
 export interface Band extends BandInput {
 	id: number;
 	cycleId: number;

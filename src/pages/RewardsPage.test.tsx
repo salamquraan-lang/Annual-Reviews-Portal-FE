@@ -85,13 +85,13 @@ describe('RewardsPage', () => {
 		it('lists the bands and the problems the server found', async () => {
 			vi.mocked(rewardsApi.bands).mockResolvedValue(
 				makeBandList({
-					problems: [{ code: 'REWARD_BANDS_GAP', message: 'No band covers the scores from 3.00 to 3.50.' }],
+					problems: [{ code: 'REWARD_BANDS_GAP', message: 'No band covers the scores from 6.00 to 7.00.' }],
 				}),
 			);
 			setup('/rewards?cycle=2');
-			expect(await within(await screen.findByRole('region', { name: 'Reward bands' })).findByText('3.00 to 5.00 (included)')).toBeInTheDocument();
+			expect(await within(await screen.findByRole('region', { name: 'Reward bands' })).findByText('6.00 to 10.00 (included)')).toBeInTheDocument();
 			expect(within(bandsCard()).getByText('2.5%')).toBeInTheDocument();
-			expect(within(bandsCard()).getByText('No band covers the scores from 3.00 to 3.50.')).toBeInTheDocument();
+			expect(within(bandsCard()).getByText('No band covers the scores from 6.00 to 7.00.')).toBeInTheDocument();
 		});
 
 		it('adds a band after checking the form', async () => {
@@ -100,26 +100,31 @@ describe('RewardsPage', () => {
 				await within(await screen.findByRole('region', { name: 'Reward bands' })).findByRole('button', { name: 'Add band' }),
 			);
 			const dialog = await screen.findByRole('dialog');
-			await user.type(within(dialog).getByLabelText('Minimum score'), '4');
-			await user.type(within(dialog).getByLabelText('Maximum score'), '3');
+			await user.type(within(dialog).getByLabelText('Minimum score'), '8');
+			await user.type(within(dialog).getByLabelText('Maximum score'), '11');
+			await user.click(within(dialog).getByRole('button', { name: 'Add band' }));
+			expect(within(dialog).getByText('A score from 2.00 to 10.00, with at most 1 decimal (like 7.5).')).toBeInTheDocument();
+
+			await user.clear(within(dialog).getByLabelText('Maximum score'));
+			await user.type(within(dialog).getByLabelText('Maximum score'), '7');
 			await user.click(within(dialog).getByRole('button', { name: 'Add band' }));
 			expect(within(dialog).getByText('The maximum must be above the minimum.')).toBeInTheDocument();
 
 			await user.clear(within(dialog).getByLabelText('Maximum score'));
-			await user.type(within(dialog).getByLabelText('Maximum score'), '5');
+			await user.type(within(dialog).getByLabelText('Maximum score'), '10');
 			await user.type(within(dialog).getByLabelText('Raise (%)'), '4');
 			await user.type(within(dialog).getByLabelText('Bonus (%)'), '1.5');
-			vi.mocked(rewardsApi.createBand).mockResolvedValue({ id: 3, cycleId: 2, minScore: 4, maxScore: 5, raisePct: 4, bonusPct: 1.5 });
+			vi.mocked(rewardsApi.createBand).mockResolvedValue({ id: 3, cycleId: 2, minScore: 8, maxScore: 10, raisePct: 4, bonusPct: 1.5 });
 			await user.click(within(dialog).getByRole('button', { name: 'Add band' }));
 			await waitFor(() =>
-				expect(rewardsApi.createBand).toHaveBeenCalledWith(2, { minScore: 4, maxScore: 5, raisePct: 4, bonusPct: 1.5 }),
+				expect(rewardsApi.createBand).toHaveBeenCalledWith(2, { minScore: 8, maxScore: 10, raisePct: 4, bonusPct: 1.5 }),
 			);
 			await waitFor(() => expect(vi.mocked(rewardsApi.bands).mock.calls.filter(([id]) => id === 2)).toHaveLength(2));
 		});
 
 		it('deletes a band after confirming, and shows a server error', async () => {
 			const user = setup('/rewards?cycle=2');
-			await user.click(await screen.findByRole('button', { name: 'Delete band 1.00 to 3.00' }));
+			await user.click(await screen.findByRole('button', { name: 'Delete band 2.00 to 6.00' }));
 			vi.mocked(rewardsApi.deleteBand).mockRejectedValue(
 				new ApiError(409, 'REWARD_BANDS_LOCKED', 'The cycle is finalized. Its reward bands cannot change any more.'),
 			);

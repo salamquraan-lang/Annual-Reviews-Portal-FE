@@ -4,7 +4,14 @@ import { useAdjustResult, useResult } from '../hooks/useScoring';
 import type { CycleStatus } from '../types/cycles';
 import { SCORE_GROUP_LABELS } from '../types/scoring';
 import { errorMessage } from '../utils/questionBank';
-import { formatDateTime, formatScore, parseScore, reasonError, REASON_MAX_LENGTH } from '../utils/scoring';
+import {
+	formatDateTime,
+	formatScore,
+	parseScore,
+	reasonError,
+	REASON_MAX_LENGTH,
+	SCORE_ERROR,
+} from '../utils/scoring';
 import { Alert, TextField } from './FormControls';
 import { Modal } from './Modal';
 import { CriteriaScores, TypeScoresTable } from './ScoreBreakdown';
@@ -43,7 +50,7 @@ export function ResultDetailModal({ cycleId, cycleStatus, userId, userName, onCl
 		e.preventDefault();
 		const score = parseScore(scoreText);
 		const found = {
-			score: score === null ? 'A score from 1.00 to 5.00, with at most 2 decimals.' : undefined,
+			score: score === null ? SCORE_ERROR : undefined,
 			reason: reasonError(reason) ?? undefined,
 		};
 		setErrors(found);
@@ -108,7 +115,7 @@ export function ResultDetailModal({ cycleId, cycleStatus, userId, userName, onCl
 							<TextField
 								label="New final score"
 								inputMode="decimal"
-								placeholder="1.00 to 5.00"
+								placeholder="2.00 to 10.00"
 								value={scoreText}
 								error={errors.score}
 								onChange={(e) => setScoreText(e.target.value)}

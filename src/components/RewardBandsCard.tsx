@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useDeleteBand, useRewardBands } from '../hooks/useRewards';
 import type { Band } from '../types/rewards';
 import { errorMessage } from '../utils/questionBank';
-import { formatPercent, formatScore } from '../utils/scoring';
+import { formatPercent, formatScore, MAX_SCORE } from '../utils/scoring';
 import { BandFormModal } from './BandFormModal';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Alert } from './FormControls';
@@ -10,7 +10,7 @@ import { Alert } from './FormControls';
 type Dialog = { kind: 'add' } | { kind: 'edit'; band: Band } | { kind: 'delete'; band: Band } | null;
 
 function rangeText(band: Band): string {
-	const end = band.maxScore === 5 ? '5.00 (included)' : formatScore(band.maxScore);
+	const end = band.maxScore === MAX_SCORE ? `${formatScore(MAX_SCORE)} (included)` : formatScore(band.maxScore);
 	return `${formatScore(band.minScore)} to ${end}`;
 }
 
@@ -37,7 +37,7 @@ export function RewardBandsCard({ cycleId }: RewardBandsCardProps) {
 				)}
 			</div>
 			<p className="muted small">
-				The raise and bonus each final score earns. The bands must cover 1.00 to 5.00 with no gaps or
+				The raise and bonus each final score earns. Scores are out of 10. The bands must cover 2.00 to 10.00 with no gaps or
 				overlaps before the cycle can be finalized.
 				{!editable && data && ' The cycle is finalized, so the bands cannot change any more.'}
 			</p>

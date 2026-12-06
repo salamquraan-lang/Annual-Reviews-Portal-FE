@@ -5,8 +5,8 @@ export function makeWeights(overrides: Partial<ScoreWeights> = {}): ScoreWeights
 	return {
 		cycleId: 1,
 		editable: true,
-		withoutReports: { self: 20, manager: 50, peer: 30, upward: 0 },
-		managers: { self: 15, manager: 40, peer: 25, upward: 20 },
+		withoutReports: { self: 25, manager: 55, peer: 20, upward: 0 },
+		managers: { self: 25, manager: 40, peer: 20, upward: 15 },
 		...overrides,
 	};
 }
@@ -16,8 +16,8 @@ export function makeBandList(overrides: Partial<BandList> = {}): BandList {
 		cycleId: 1,
 		editable: true,
 		items: [
-			{ id: 1, cycleId: 1, minScore: 1, maxScore: 3, raisePct: 0, bonusPct: 0 },
-			{ id: 2, cycleId: 1, minScore: 3, maxScore: 5, raisePct: 3, bonusPct: 2.5 },
+			{ id: 1, cycleId: 1, minScore: 2, maxScore: 6, raisePct: 0, bonusPct: 0 },
+			{ id: 2, cycleId: 1, minScore: 6, maxScore: 10, raisePct: 3, bonusPct: 2.5 },
 		],
 		problems: [],
 		...overrides,
@@ -69,7 +69,7 @@ export function makeProposal(overrides: Partial<ProposalDetail> = {}): ProposalD
 		raisePct: 3,
 		bonusPct: 2.5,
 		status: 'proposed',
-		band: { id: 2, minScore: 3, maxScore: 5, raisePct: 3, bonusPct: 2.5 },
+		band: { id: 2, minScore: 6, maxScore: 10, raisePct: 3, bonusPct: 2.5 },
 		adjusted: false,
 		reason: null,
 		adjustedBy: null,

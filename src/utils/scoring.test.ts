@@ -8,6 +8,9 @@ import {
 	parseScore,
 	parseWeightPercent,
 	reasonError,
+	toServerScore,
+	toShownScore,
+	toShownScoresInText,
 	validateBand,
 	weightProblems,
 } from './scoring';
@@ -20,13 +23,26 @@ describe('scoring helpers', () => {
 		expect(formatPercent(3)).toBe('3%');
 	});
 
-	it('accepts scores from 1.00 to 5.00 with at most 2 decimals', () => {
-		expect(parseScore('3.25')).toBe(3.25);
-		expect(parseScore(' 5 ')).toBe(5);
-		expect(parseScore('0.99')).toBeNull();
-		expect(parseScore('5.01')).toBeNull();
+	it('accepts scores out of 10, from 2.00 to 10.00, that halve to at most 2 decimals', () => {
+		expect(parseScore('7.5')).toBe(7.5);
+		expect(parseScore('6.66')).toBe(6.66);
+		expect(parseScore(' 10 ')).toBe(10);
+		expect(parseScore('2')).toBe(2);
+		expect(parseScore('1.98')).toBeNull();
+		expect(parseScore('10.02')).toBeNull();
+		expect(parseScore('7.25')).toBeNull();
 		expect(parseScore('3.125')).toBeNull();
 		expect(parseScore('abc')).toBeNull();
+	});
+
+	it('doubles server scores for the screen and halves them back', () => {
+		expect(toShownScore(3.39)).toBe(6.78);
+		expect(toShownScore(5)).toBe(10);
+		expect(toServerScore(6.78)).toBe(3.39);
+		expect(toServerScore(7.5)).toBe(3.75);
+		expect(toShownScoresInText('No band covers the scores from 3.00 to 3.50.')).toBe(
+			'No band covers the scores from 6.00 to 7.00.',
+		);
 	});
 
 	it('accepts percentages from 0 to 999.99 and weights from 0 to 100', () => {
@@ -65,13 +81,16 @@ describe('scoring helpers', () => {
 	});
 
 	it('validates a band and lists only the changed fields', () => {
-		expect(validateBand({ minScore: '3', maxScore: '2', raisePct: 'x', bonusPct: '1' }).errors).toEqual({
+		expect(validateBand({ minScore: '6', maxScore: '4', raisePct: 'x', bonusPct: '1' }).errors).toEqual({
 			maxScore: 'The maximum must be above the minimum.',
 			raisePct: 'A percentage from 0 to 999.99, with at most 2 decimals.',
 		});
-		const { input } = validateBand({ minScore: '1', maxScore: '3.5', raisePct: '2', bonusPct: '0' });
-		expect(input).toEqual({ minScore: 1, maxScore: 3.5, raisePct: 2, bonusPct: 0 });
-		expect(bandChanges({ minScore: 1, maxScore: 3, raisePct: 2, bonusPct: 0 }, input!)).toEqual({ maxScore: 3.5 });
+		expect(validateBand({ minScore: '1', maxScore: '7', raisePct: '2', bonusPct: '0' }).errors).toEqual({
+			minScore: 'A score from 2.00 to 10.00, with at most 1 decimal (like 7.5).',
+		});
+		const { input } = validateBand({ minScore: '2', maxScore: '7', raisePct: '2', bonusPct: '0' });
+		expect(input).toEqual({ minScore: 2, maxScore: 7, raisePct: 2, bonusPct: 0 });
+		expect(bandChanges({ minScore: 2, maxScore: 6, raisePct: 2, bonusPct: 0 }, input!)).toEqual({ maxScore: 7 });
 	});
 
 	it('needs a reason of at most 500 characters', () => {

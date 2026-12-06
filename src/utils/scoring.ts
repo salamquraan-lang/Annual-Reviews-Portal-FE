@@ -2,8 +2,14 @@ import type { ReviewType } from '../types/questionBank';
 import type { BandInput } from '../types/rewards';
 import type { GroupWeights, ScoreWeightsInput } from '../types/scoring';
 
-export const MIN_SCORE = 1;
-export const MAX_SCORE = 5;
+/**
+ * The server keeps scores from 1 to 5. The screens show them out of 10: the API layer doubles every
+ * score it receives and halves every score it sends (src/api/scoreScale.ts).
+ */
+export const SCORE_SCALE = 2;
+export const MIN_SCORE = 2;
+export const MAX_SCORE = 10;
+export const SCORE_ERROR = 'A score from 2.00 to 10.00, with at most 1 decimal (like 7.5).';
 export const MAX_PERCENT = 999.99;
 export const REASON_MAX_LENGTH = 500;
 
@@ -46,10 +52,29 @@ function parseCents(text: string): number | null {
 	return Number(value);
 }
 
-/** 1.00 to 5.00, at most 2 decimals. */
+/** A score as the screens show it (out of 10), from one the server sent (out of 5). */
+export function toShownScore(score: number): number {
+	return Math.round(score * SCORE_SCALE * 100) / 100;
+}
+
+/** A score as the server keeps it (out of 5), from one the screens show (out of 10). */
+export function toServerScore(score: number): number {
+	return Math.round((score / SCORE_SCALE) * 100) / 100;
+}
+
+/** Doubles the scores written in a server message, such as "No band covers 3.00 to 3.50." */
+export function toShownScoresInText(text: string): string {
+	return text.replace(/\b\d+\.\d{2}\b/g, (score) => toShownScore(Number(score)).toFixed(2));
+}
+
+/**
+ * 2.00 to 10.00. The server keeps half of it with at most 2 decimals, so the value must halve
+ * exactly: 7.5 and 7.52 work, 7.25 does not.
+ */
 export function parseScore(text: string): number | null {
 	const value = parseCents(text);
-	return value !== null && value >= MIN_SCORE && value <= MAX_SCORE ? value : null;
+	if (value === null || value < MIN_SCORE || value > MAX_SCORE) return null;
+	return Math.round(value * 100) % 2 === 0 ? value : null;
 }
 
 /** 0 to 999.99, at most 2 decimals. */
@@ -108,7 +133,7 @@ export function validateBand(values: BandFormValues): { input: BandInput | null;
 	const maxScore = parseScore(values.maxScore);
 	const raisePct = parsePercent(values.raisePct);
 	const bonusPct = parsePercent(values.bonusPct);
-	const scoreError = 'A score from 1.00 to 5.00, with at most 2 decimals.';
+	const scoreError = SCORE_ERROR;
 	const percentError = 'A percentage from 0 to 999.99, with at most 2 decimals.';
 	if (minScore === null) errors.minScore = scoreError;
 	if (maxScore === null) errors.maxScore = scoreError;

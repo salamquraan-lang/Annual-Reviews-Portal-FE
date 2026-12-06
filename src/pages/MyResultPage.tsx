@@ -56,7 +56,7 @@ export function MyResultPage() {
 				<div>
 					<h2 id="final-score-heading">Final score</h2>
 					<p className="result-summary__score">
-						{formatScore(data.finalScore)} <span className="muted">/ 5.00</span>
+						{formatScore(data.finalScore)} <span className="muted">/ 10.00</span>
 					</p>
 				</div>
 				<div>

@@ -49,22 +49,22 @@ describe('CycleScoringPage', () => {
 		const user = setup();
 		const peer = await screen.findByLabelText('Peer review weight for people without reports');
 		await user.clear(peer);
-		await user.type(peer, '20');
+		await user.type(peer, '10');
 		await user.click(within(weightsCard()).getByRole('button', { name: 'Save weights' }));
 		expect(await within(weightsCard()).findByText(/add up to 90, not 100/)).toBeInTheDocument();
 		expect(scoringApi.setWeights).not.toHaveBeenCalled();
 
 		const manager = screen.getByLabelText('Manager review weight for people without reports');
 		await user.clear(manager);
-		await user.type(manager, '60');
+		await user.type(manager, '65');
 		vi.mocked(scoringApi.setWeights).mockResolvedValue(
-			makeWeights({ withoutReports: { self: 20, manager: 60, peer: 20, upward: 0 } }),
+			makeWeights({ withoutReports: { self: 25, manager: 65, peer: 10, upward: 0 } }),
 		);
 		await user.click(within(weightsCard()).getByRole('button', { name: 'Save weights' }));
 		await waitFor(() =>
 			expect(scoringApi.setWeights).toHaveBeenCalledWith(1, {
-				withoutReports: { self: 20, manager: 60, peer: 20, upward: 0 },
-				managers: { self: 15, manager: 40, peer: 25, upward: 20 },
+				withoutReports: { self: 25, manager: 65, peer: 10, upward: 0 },
+				managers: { self: 25, manager: 40, peer: 20, upward: 15 },
 			}),
 		);
 		expect(await screen.findByText('The score weights were saved.')).toBeInTheDocument();

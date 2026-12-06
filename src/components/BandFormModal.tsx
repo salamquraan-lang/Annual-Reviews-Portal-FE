@@ -59,13 +59,13 @@ export function BandFormModal({ cycleId, band, onClose }: BandFormModalProps) {
 			<form ref={formRef} className="form" onSubmit={handleSubmit} noValidate>
 				<p className="muted small">
 					A band holds the final scores from its minimum up to, but not including, its maximum. A band that
-					ends at 5.00 also holds 5.00.
+					ends at 10.00 also holds 10.00. Scores are out of 10.
 				</p>
 				<div className="form__row">
 					<TextField
 						label="Minimum score"
 						inputMode="decimal"
-						placeholder="1.00"
+						placeholder="2.00"
 						value={values.minScore}
 						error={errors.minScore}
 						onChange={(e) => set('minScore', e.target.value)}
@@ -73,7 +73,7 @@ export function BandFormModal({ cycleId, band, onClose }: BandFormModalProps) {
 					<TextField
 						label="Maximum score"
 						inputMode="decimal"
-						placeholder="5.00"
+						placeholder="10.00"
 						value={values.maxScore}
 						error={errors.maxScore}
 						onChange={(e) => set('maxScore', e.target.value)}
