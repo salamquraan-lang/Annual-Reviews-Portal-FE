@@ -39,6 +39,9 @@ export function AppLayout() {
 				<div className="topbar__user">
 					<span className="topbar__name">{user.name}</span>
 					<span className="topbar__role">{ROLE_LABELS[user.role]}</span>
+					<NavLink className="btn btn--ghost" to="/change-password">
+						Change password
+					</NavLink>
 					<button className="btn btn--ghost" onClick={onLogout} disabled={busy}>
 						{busy ? 'Logging out…' : 'Log out'}
 					</button>
