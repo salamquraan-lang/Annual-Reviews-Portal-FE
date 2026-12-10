@@ -8,9 +8,23 @@ import { VerifyEmailPage } from './pages/VerifyEmailPage';
 import { RequireRole } from './auth/RequireRole';
 import { AppLayout } from './components/AppLayout';
 import { CyclesPage } from './pages/CyclesPage';
+import { CycleDetailPage } from './pages/CycleDetailPage';
 import { DepartmentsPage } from './pages/DepartmentsPage';
+import { QuestionBankPage } from './pages/QuestionBankPage';
+import { TemplatesPage } from './pages/TemplatesPage';
+import { CycleResultsPage } from './pages/CycleResultsPage';
+import { CycleScoringPage } from './pages/CycleScoringPage';
+import { MyResultPage } from './pages/MyResultPage';
+import { MyResultsPage } from './pages/MyResultsPage';
+import { RewardsPage } from './pages/RewardsPage';
+import { ScoringPage } from './pages/ScoringPage';
+import { TeamResultsPage } from './pages/TeamResultsPage';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './api/queryClient';
+import type { Role } from './types/auth';
+
+// Everyone but the super admin, who sees no results.
+const MY_RESULTS_ROLES: Role[] = ['employee', 'manager', 'admin'];
 
 function NotFound() {
 	return (
@@ -39,6 +53,34 @@ export function App() {
 								element={<RequireRole roles={['admin', 'super_admin']}><DepartmentsPage /></RequireRole>}
 							/>
 							<Route path="/cycles" element={<RequireRole roles={['admin']}><CyclesPage /></RequireRole>} />
+							<Route path="/cycles/:id" element={<RequireRole roles={['admin']}><CycleDetailPage /></RequireRole>} />
+							<Route
+								path="/cycles/:id/templates"
+								element={<RequireRole roles={['admin']}><TemplatesPage /></RequireRole>}
+							/>
+							<Route
+								path="/question-bank"
+								element={<RequireRole roles={['admin']}><QuestionBankPage /></RequireRole>}
+							/>
+							<Route path="/scoring" element={<RequireRole roles={['admin']}><ScoringPage /></RequireRole>} />
+							<Route
+								path="/scoring/:id"
+								element={<RequireRole roles={['admin']}><CycleScoringPage /></RequireRole>}
+							/>
+							<Route
+								path="/scoring/:id/results"
+								element={<RequireRole roles={['admin']}><CycleResultsPage /></RequireRole>}
+							/>
+							<Route path="/rewards" element={<RequireRole roles={['admin']}><RewardsPage /></RequireRole>} />
+							<Route
+								path="/my-results"
+								element={<RequireRole roles={MY_RESULTS_ROLES}><MyResultsPage /></RequireRole>}
+							/>
+							<Route
+								path="/my-results/:cycleId"
+								element={<RequireRole roles={MY_RESULTS_ROLES}><MyResultPage /></RequireRole>}
+							/>
+							<Route path="/team" element={<RequireRole roles={['manager']}><TeamResultsPage /></RequireRole>} />
 						</Route>
 						<Route path="/home" element={<Navigate to="/" replace />} />
 						<Route path="*" element={<NotFound />} />
