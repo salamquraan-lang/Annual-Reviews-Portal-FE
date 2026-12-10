@@ -114,8 +114,8 @@ export interface ResultComment {
 }
 
 export interface Reward {
-	raisePct: number;
-	bonusPct: number;
+	raiseAmount: number;
+	bonusAmount: number;
 }
 
 export interface MyResult {

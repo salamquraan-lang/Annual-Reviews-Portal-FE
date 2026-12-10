@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useMyResults } from '../hooks/useScoring';
 import { errorMessage } from '../utils/questionBank';
-import { formatPercent, formatScore } from '../utils/scoring';
+import { formatReward, formatScore } from '../utils/scoring';
 
 /** SCR-8 and RWD-12: my results in finalized cycles, newest first, with my approved reward. */
 export function MyResultsPage() {
@@ -45,7 +45,7 @@ export function MyResultsPage() {
 										<td className="table__strong">{formatScore(item.finalScore)}</td>
 										<td>
 											{item.reward ? (
-												`${formatPercent(item.reward.raisePct)} raise, ${formatPercent(item.reward.bonusPct)} bonus`
+												formatReward(item.reward.raiseAmount, item.reward.bonusAmount)
 											) : (
 												<span className="muted">—</span>
 											)}

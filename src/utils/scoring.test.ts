@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
 	bandChanges,
-	formatPercent,
+	formatAmount,
+	formatReward,
 	formatScore,
+	MAX_BONUS,
+	MAX_RAISE,
 	parseIdParam,
-	parsePercent,
+	parseAmount,
 	parseScore,
 	parseWeightPercent,
 	reasonError,
@@ -16,11 +19,12 @@ import {
 } from './scoring';
 
 describe('scoring helpers', () => {
-	it('formats scores with 2 decimals and percentages without trailing zeros', () => {
+	it('formats scores with 2 decimals and shekel amounts with separators', () => {
 		expect(formatScore(4)).toBe('4.00');
 		expect(formatScore(null)).toBe('—');
-		expect(formatPercent(2.5)).toBe('2.5%');
-		expect(formatPercent(3)).toBe('3%');
+		expect(formatAmount(1000)).toBe('₪1,000');
+		expect(formatAmount(0)).toBe('₪0');
+		expect(formatReward(700, 7000)).toBe('₪700 raise / month, ₪7,000 bonus');
 	});
 
 	it('accepts scores out of 10, from 2.00 to 10.00, that halve to at most 2 decimals', () => {
@@ -45,11 +49,17 @@ describe('scoring helpers', () => {
 		);
 	});
 
-	it('accepts percentages from 0 to 999.99 and weights from 0 to 100', () => {
-		expect(parsePercent('0')).toBe(0);
-		expect(parsePercent('999.99')).toBe(999.99);
-		expect(parsePercent('1000')).toBeNull();
-		expect(parsePercent('-1')).toBeNull();
+	it('accepts whole shekel amounts up to the limit and weights from 0 to 100', () => {
+		expect(parseAmount('0', MAX_RAISE)).toBe(0);
+		expect(parseAmount(' 1000 ', MAX_RAISE)).toBe(1000);
+		expect(parseAmount('₪1,500', MAX_RAISE)).toBe(1500);
+		expect(parseAmount('3,000', MAX_RAISE)).toBe(3000);
+		expect(parseAmount('3001', MAX_RAISE)).toBeNull();
+		expect(parseAmount('20,000', MAX_BONUS)).toBe(20000);
+		expect(parseAmount('20001', MAX_BONUS)).toBeNull();
+		expect(parseAmount('2.5', MAX_BONUS)).toBeNull();
+		expect(parseAmount('1,50', MAX_BONUS)).toBeNull();
+		expect(parseAmount('-1', MAX_BONUS)).toBeNull();
 		expect(parseWeightPercent('100')).toBe(100);
 		expect(parseWeightPercent('101')).toBeNull();
 		expect(parseWeightPercent('2.5')).toBeNull();
@@ -81,16 +91,25 @@ describe('scoring helpers', () => {
 	});
 
 	it('validates a band and lists only the changed fields', () => {
-		expect(validateBand({ minScore: '6', maxScore: '4', raisePct: 'x', bonusPct: '1' }).errors).toEqual({
+		const amounts = { managerRaiseAmount: '700', managerBonusAmount: '7,000', employeeRaiseAmount: '200', employeeBonusAmount: '0' };
+		expect(
+			validateBand({ ...amounts, minScore: '6', maxScore: '4', managerRaiseAmount: '3,500', employeeBonusAmount: '25000' })
+				.errors,
+		).toEqual({
 			maxScore: 'The maximum must be above the minimum.',
-			raisePct: 'A percentage from 0 to 999.99, with at most 2 decimals.',
+			managerRaiseAmount: 'A raise from 0 to 3,000 a month, in whole shekels.',
+			employeeBonusAmount: 'A bonus from 0 to 20,000, in whole shekels.',
 		});
-		expect(validateBand({ minScore: '1', maxScore: '7', raisePct: '2', bonusPct: '0' }).errors).toEqual({
+		expect(validateBand({ ...amounts, minScore: '1', maxScore: '7' }).errors).toEqual({
 			minScore: 'A score from 2.00 to 10.00, with at most 1 decimal (like 7.5).',
 		});
-		const { input } = validateBand({ minScore: '2', maxScore: '7', raisePct: '2', bonusPct: '0' });
-		expect(input).toEqual({ minScore: 2, maxScore: 7, raisePct: 2, bonusPct: 0 });
-		expect(bandChanges({ minScore: 2, maxScore: 6, raisePct: 2, bonusPct: 0 }, input!)).toEqual({ maxScore: 7 });
+		const { input } = validateBand({ ...amounts, minScore: '2', maxScore: '7' });
+		const saved = { managerRaiseAmount: 700, managerBonusAmount: 7000, employeeRaiseAmount: 200, employeeBonusAmount: 0 };
+		expect(input).toEqual({ minScore: 2, maxScore: 7, ...saved });
+		expect(bandChanges({ minScore: 2, maxScore: 6, ...saved, employeeBonusAmount: 50 }, input!)).toEqual({
+			maxScore: 7,
+			employeeBonusAmount: 0,
+		});
 	});
 
 	it('needs a reason of at most 500 characters', () => {

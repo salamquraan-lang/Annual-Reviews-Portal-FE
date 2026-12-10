@@ -30,7 +30,7 @@ const LIST = {
 			cycle: { id: 2, name: 'Annual 2026', status: 'finalized' as const },
 			year: 2026,
 			finalScore: 4.18,
-			reward: { raisePct: 3, bonusPct: 2.5 },
+			reward: { raiseAmount: 300, bonusAmount: 1000 },
 		},
 		{ cycle: { id: 1, name: 'Annual 2025', status: 'finalized' as const }, year: 2025, finalScore: 3.5, reward: null },
 	],
@@ -47,7 +47,7 @@ describe('My results', () => {
 		setup('/my-results');
 		const row = await screen.findByRole('row', { name: /Annual 2026/ });
 		expect(within(row).getByText('4.18')).toBeInTheDocument();
-		expect(within(row).getByText('3% raise, 2.5% bonus')).toBeInTheDocument();
+		expect(within(row).getByText('₪300 raise / month, ₪1,000 bonus')).toBeInTheDocument();
 		expect(within(screen.getByRole('row', { name: /Annual 2025/ })).getByText('—')).toBeInTheDocument();
 		expect(screen.getByRole('link', { name: 'Annual 2026' })).toHaveAttribute('href', '/my-results/2');
 	});
@@ -56,7 +56,7 @@ describe('My results', () => {
 		setup('/my-results/1');
 		expect(await screen.findByText('Explains designs well.')).toBeInTheDocument();
 		expect(screen.getByText('4.18')).toBeInTheDocument();
-		expect(screen.getByText('3% raise · 2.5% bonus')).toBeInTheDocument();
+		expect(screen.getByText('₪300 raise / month · ₪1,000 bonus')).toBeInTheDocument();
 		expect(screen.getByRole('row', { name: /Manager review/ })).toHaveTextContent('4.00');
 		expect(screen.getByRole('heading', { name: 'Manager review' })).toBeInTheDocument();
 	});

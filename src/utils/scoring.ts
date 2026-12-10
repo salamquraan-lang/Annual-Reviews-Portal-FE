@@ -10,7 +10,11 @@ export const SCORE_SCALE = 2;
 export const MIN_SCORE = 2;
 export const MAX_SCORE = 10;
 export const SCORE_ERROR = 'A score from 2.00 to 10.00, with at most 1 decimal (like 7.5).';
-export const MAX_PERCENT = 999.99;
+/** Raises and bonuses are whole shekels. A raise is added to the monthly salary, a bonus is paid once. */
+export const MAX_RAISE = 3_000;
+export const MAX_BONUS = 20_000;
+export const RAISE_ERROR = 'A raise from 0 to 3,000 a month, in whole shekels.';
+export const BONUS_ERROR = 'A bonus from 0 to 20,000, in whole shekels.';
 export const REASON_MAX_LENGTH = 500;
 
 /** The review types each group can have. People without reports get no upward reviews. */
@@ -34,9 +38,14 @@ export function formatScore(score: number | null | undefined): string {
 	return score === null || score === undefined ? '—' : score.toFixed(2);
 }
 
-/** A percentage without trailing zeros: 3, 2.5, 1.25. */
-export function formatPercent(value: number): string {
-	return `${Number(value.toFixed(2))}%`;
+/** A shekel amount with thousands separators: ₪1,000. */
+export function formatAmount(value: number): string {
+	return `₪${value.toLocaleString('en-US')}`;
+}
+
+/** A raise and a bonus in one line: "₪700 raise / month, ₪7,000 bonus". */
+export function formatReward(raise: number, bonus: number, separator = ', '): string {
+	return `${formatAmount(raise)} raise / month${separator}${formatAmount(bonus)} bonus`;
 }
 
 export function formatDateTime(value: string): string {
@@ -77,10 +86,12 @@ export function parseScore(text: string): number | null {
 	return Math.round(value * 100) % 2 === 0 ? value : null;
 }
 
-/** 0 to 999.99, at most 2 decimals. */
-export function parsePercent(text: string): number | null {
-	const value = parseCents(text);
-	return value !== null && value <= MAX_PERCENT ? value : null;
+/** A whole number of shekels from 0 to max: 1000, 1,000 or ₪1,000. */
+export function parseAmount(text: string, max: number): number | null {
+	const value = text.trim().replace(/^₪\s*/, '');
+	if (!/^(\d{1,6}|\d{1,3}(,\d{3})+)$/.test(value)) return null;
+	const amount = Number(value.replace(/,/g, ''));
+	return amount <= max ? amount : null;
 }
 
 /** A whole number from 0 to 100. */
@@ -108,22 +119,38 @@ export function weightProblems(weights: ScoreWeightsInput): string[] {
 	return problems;
 }
 
-export interface BandFormValues {
-	minScore: string;
-	maxScore: string;
-	raisePct: string;
-	bonusPct: string;
-}
+export type BandFormValues = Record<keyof BandInput, string>;
 
 export type BandFormErrors = Partial<Record<keyof BandFormValues, string>>;
 
+const BAND_FIELDS = [
+	'minScore',
+	'maxScore',
+	'managerRaiseAmount',
+	'managerBonusAmount',
+	'employeeRaiseAmount',
+	'employeeBonusAmount',
+] as const;
+
+/** Each amount field of a band, with its limit and error. */
+const AMOUNT_FIELDS = [
+	['managerRaiseAmount', MAX_RAISE, RAISE_ERROR],
+	['managerBonusAmount', MAX_BONUS, BONUS_ERROR],
+	['employeeRaiseAmount', MAX_RAISE, RAISE_ERROR],
+	['employeeBonusAmount', MAX_BONUS, BONUS_ERROR],
+] as const;
+
 export function toBandValues(band?: BandInput): BandFormValues {
-	if (!band) return { minScore: '', maxScore: '', raisePct: '', bonusPct: '' };
+	if (!band) {
+		return Object.fromEntries(BAND_FIELDS.map((key) => [key, ''])) as BandFormValues;
+	}
 	return {
 		minScore: band.minScore.toFixed(2),
 		maxScore: band.maxScore.toFixed(2),
-		raisePct: String(band.raisePct),
-		bonusPct: String(band.bonusPct),
+		managerRaiseAmount: String(band.managerRaiseAmount),
+		managerBonusAmount: String(band.managerBonusAmount),
+		employeeRaiseAmount: String(band.employeeRaiseAmount),
+		employeeBonusAmount: String(band.employeeBonusAmount),
 	};
 }
 
@@ -131,25 +158,25 @@ export function validateBand(values: BandFormValues): { input: BandInput | null;
 	const errors: BandFormErrors = {};
 	const minScore = parseScore(values.minScore);
 	const maxScore = parseScore(values.maxScore);
-	const raisePct = parsePercent(values.raisePct);
-	const bonusPct = parsePercent(values.bonusPct);
-	const scoreError = SCORE_ERROR;
-	const percentError = 'A percentage from 0 to 999.99, with at most 2 decimals.';
-	if (minScore === null) errors.minScore = scoreError;
-	if (maxScore === null) errors.maxScore = scoreError;
+	if (minScore === null) errors.minScore = SCORE_ERROR;
+	if (maxScore === null) errors.maxScore = SCORE_ERROR;
 	if (minScore !== null && maxScore !== null && minScore >= maxScore) {
 		errors.maxScore = 'The maximum must be above the minimum.';
 	}
-	if (raisePct === null) errors.raisePct = percentError;
-	if (bonusPct === null) errors.bonusPct = percentError;
+	const input: Partial<BandInput> = { minScore: minScore ?? undefined, maxScore: maxScore ?? undefined };
+	for (const [key, max, error] of AMOUNT_FIELDS) {
+		const amount = parseAmount(values[key], max);
+		if (amount === null) errors[key] = error;
+		else input[key] = amount;
+	}
 	if (Object.keys(errors).length > 0) return { input: null, errors };
-	return { input: { minScore, maxScore, raisePct, bonusPct } as BandInput, errors };
+	return { input: input as BandInput, errors };
 }
 
 /** Only the fields that differ from the band, for a PATCH. */
 export function bandChanges(band: BandInput, input: BandInput): Partial<BandInput> {
 	const changes: Partial<BandInput> = {};
-	for (const key of ['minScore', 'maxScore', 'raisePct', 'bonusPct'] as const) {
+	for (const key of BAND_FIELDS) {
 		if (band[key] !== input[key]) changes[key] = input[key];
 	}
 	return changes;

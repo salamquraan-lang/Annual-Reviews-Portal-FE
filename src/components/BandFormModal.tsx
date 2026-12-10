@@ -8,6 +8,11 @@ import type { BandFormErrors, BandFormValues } from '../utils/scoring';
 import { Alert, TextField } from './FormControls';
 import { Modal } from './Modal';
 
+const AMOUNT_ROWS = [
+	['Manager', 'managerRaiseAmount', 'managerBonusAmount'],
+	['Employee', 'employeeRaiseAmount', 'employeeBonusAmount'],
+] as const;
+
 interface BandFormModalProps {
 	cycleId: number;
 	/** The band to edit. Without it, the form adds a new one. */
@@ -61,6 +66,11 @@ export function BandFormModal({ cycleId, band, onClose }: BandFormModalProps) {
 					A band holds the final scores from its minimum up to, but not including, its maximum. A band that
 					ends at 10.00 also holds 10.00. Scores are out of 10.
 				</p>
+				<p className="muted small">
+					Amounts are whole shekels. A raise is added to the monthly salary (at most ₪3,000) and a bonus is paid
+					once (at most ₪20,000). People with the manager role get the manager amounts; everyone else gets the
+					employee amounts.
+				</p>
 				<div className="form__row">
 					<TextField
 						label="Minimum score"
@@ -79,24 +89,26 @@ export function BandFormModal({ cycleId, band, onClose }: BandFormModalProps) {
 						onChange={(e) => set('maxScore', e.target.value)}
 					/>
 				</div>
-				<div className="form__row">
-					<TextField
-						label="Raise (%)"
-						inputMode="decimal"
-						placeholder="0"
-						value={values.raisePct}
-						error={errors.raisePct}
-						onChange={(e) => set('raisePct', e.target.value)}
-					/>
-					<TextField
-						label="Bonus (%)"
-						inputMode="decimal"
-						placeholder="0"
-						value={values.bonusPct}
-						error={errors.bonusPct}
-						onChange={(e) => set('bonusPct', e.target.value)}
-					/>
-				</div>
+				{AMOUNT_ROWS.map(([who, raiseField, bonusField]) => (
+					<div className="form__row" key={who}>
+						<TextField
+							label={`${who} raise (₪ / month)`}
+							inputMode="numeric"
+							placeholder="0"
+							value={values[raiseField]}
+							error={errors[raiseField]}
+							onChange={(e) => set(raiseField, e.target.value)}
+						/>
+						<TextField
+							label={`${who} bonus (₪)`}
+							inputMode="numeric"
+							placeholder="0"
+							value={values[bonusField]}
+							error={errors[bonusField]}
+							onChange={(e) => set(bonusField, e.target.value)}
+						/>
+					</div>
+				))}
 				{formError && <Alert>{formError}</Alert>}
 				<div className="form__actions">
 					<button type="button" className="button" onClick={onClose} disabled={busy}>

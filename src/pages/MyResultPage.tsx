@@ -5,7 +5,7 @@ import { useMyResult } from '../hooks/useScoring';
 import type { ReviewType } from '../types/questionBank';
 import type { ResultComment } from '../types/scoring';
 import { errorMessage, REVIEW_TYPE_LABELS } from '../utils/questionBank';
-import { formatPercent, formatScore, parseIdParam } from '../utils/scoring';
+import { formatReward, formatScore, parseIdParam } from '../utils/scoring';
 
 function NotFound() {
 	return (
@@ -63,7 +63,7 @@ export function MyResultPage() {
 					<h2>Reward</h2>
 					{data.reward ? (
 						<p className="result-summary__reward">
-							{formatPercent(data.reward.raisePct)} raise · {formatPercent(data.reward.bonusPct)} bonus
+							{formatReward(data.reward.raiseAmount, data.reward.bonusAmount, ' · ')}
 						</p>
 					) : (
 						<p className="muted">No approved reward for this cycle.</p>

@@ -16,8 +16,8 @@ export function makeBandList(overrides: Partial<BandList> = {}): BandList {
 		cycleId: 1,
 		editable: true,
 		items: [
-			{ id: 1, cycleId: 1, minScore: 2, maxScore: 6, raisePct: 0, bonusPct: 0 },
-			{ id: 2, cycleId: 1, minScore: 6, maxScore: 10, raisePct: 3, bonusPct: 2.5 },
+			{ id: 1, cycleId: 1, minScore: 2, maxScore: 6, managerRaiseAmount: 0, managerBonusAmount: 0, employeeRaiseAmount: 0, employeeBonusAmount: 0 },
+			{ id: 2, cycleId: 1, minScore: 6, maxScore: 10, managerRaiseAmount: 700, managerBonusAmount: 7000, employeeRaiseAmount: 300, employeeBonusAmount: 1000 },
 		],
 		problems: [],
 		...overrides,
@@ -66,10 +66,10 @@ export function makeProposal(overrides: Partial<ProposalDetail> = {}): ProposalD
 		user: { id: 7, name: 'Ann Lee' },
 		department: { id: 2, name: 'Backend' },
 		finalScore: 4.18,
-		raisePct: 3,
-		bonusPct: 2.5,
+		raiseAmount: 300,
+		bonusAmount: 1000,
 		status: 'proposed',
-		band: { id: 2, minScore: 6, maxScore: 10, raisePct: 3, bonusPct: 2.5 },
+		band: { id: 2, minScore: 6, maxScore: 10, raiseAmount: 300, bonusAmount: 1000 },
 		adjusted: false,
 		reason: null,
 		adjustedBy: null,
@@ -97,7 +97,7 @@ export function makeMyResult(overrides: Partial<MyResult> = {}): MyResult {
 				comment: 'Explains designs well.',
 			},
 		],
-		reward: { raisePct: 3, bonusPct: 2.5 },
+		reward: { raiseAmount: 300, bonusAmount: 1000 },
 		...overrides,
 	};
 }

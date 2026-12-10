@@ -5,7 +5,19 @@ import type { ProposalAction } from '../hooks/useRewards';
 import { PROPOSAL_STATUS_LABELS } from '../types/rewards';
 import type { ProposalAdjustInput, ProposalDetail } from '../types/rewards';
 import { errorMessage } from '../utils/questionBank';
-import { formatDateTime, formatPercent, formatScore, parsePercent, reasonError, REASON_MAX_LENGTH } from '../utils/scoring';
+import {
+	BONUS_ERROR,
+	formatAmount,
+	formatDateTime,
+	formatReward,
+	formatScore,
+	MAX_BONUS,
+	MAX_RAISE,
+	parseAmount,
+	RAISE_ERROR,
+	reasonError,
+	REASON_MAX_LENGTH,
+} from '../utils/scoring';
 import { Alert, TextField } from './FormControls';
 import { Modal } from './Modal';
 import { ProposalStatusBadge } from './ProposalStatusBadge';
@@ -21,7 +33,7 @@ interface ProposalModalProps {
 
 function bandText(proposal: ProposalDetail): string {
 	const { band } = proposal;
-	return `${formatScore(band.minScore)} to ${formatScore(band.maxScore)}: ${formatPercent(band.raisePct)} raise, ${formatPercent(band.bonusPct)} bonus`;
+	return `${formatScore(band.minScore)} to ${formatScore(band.maxScore)}: ${formatReward(band.raiseAmount, band.bonusAmount)}`;
 }
 
 /** RWD-7 to RWD-11: one proposal, and adjusting, approving, rejecting or reversing it. */
@@ -41,8 +53,8 @@ export function ProposalModal({ cycleId, proposalId, userName, onClose }: Propos
 
 	function start(next: Mode) {
 		if (!data) return;
-		setRaiseText(String(data.raisePct));
-		setBonusText(String(data.bonusPct));
+		setRaiseText(String(data.raiseAmount));
+		setBonusText(String(data.bonusAmount));
 		setReason('');
 		setErrors({});
 		action.reset();
@@ -62,15 +74,14 @@ export function ProposalModal({ cycleId, proposalId, userName, onClose }: Propos
 			if (!found.reason) perform({ kind: 'reverse', reason: reason.trim() });
 			return;
 		}
-		const raisePct = parsePercent(raiseText);
-		const bonusPct = parsePercent(bonusText);
-		const percentError = 'A percentage from 0 to 999.99, with at most 2 decimals.';
-		if (raisePct === null) found.raise = percentError;
-		if (bonusPct === null) found.bonus = percentError;
+		const raiseAmount = parseAmount(raiseText, MAX_RAISE);
+		const bonusAmount = parseAmount(bonusText, MAX_BONUS);
+		if (raiseAmount === null) found.raise = RAISE_ERROR;
+		if (bonusAmount === null) found.bonus = BONUS_ERROR;
 		const input: ProposalAdjustInput = { reason: reason.trim() };
-		if (raisePct !== null && raisePct !== data.raisePct) input.raisePct = raisePct;
-		if (bonusPct !== null && bonusPct !== data.bonusPct) input.bonusPct = bonusPct;
-		if (!found.raise && !found.bonus && input.raisePct === undefined && input.bonusPct === undefined) {
+		if (raiseAmount !== null && raiseAmount !== data.raiseAmount) input.raiseAmount = raiseAmount;
+		if (bonusAmount !== null && bonusAmount !== data.bonusAmount) input.bonusAmount = bonusAmount;
+		if (!found.raise && !found.bonus && input.raiseAmount === undefined && input.bonusAmount === undefined) {
 			found.form = 'Change the raise, the bonus or both.';
 		}
 		setErrors(found);
@@ -96,15 +107,15 @@ export function ProposalModal({ cycleId, proposalId, userName, onClose }: Propos
 						<dd className="table__strong">{formatScore(data.finalScore)}</dd>
 						<dt>Band</dt>
 						<dd>{bandText(data)}</dd>
-						<dt>Raise</dt>
+						<dt>Raise / month</dt>
 						<dd>
-							{formatPercent(data.raisePct)}
-							{data.raisePct !== data.band.raisePct && <span className="muted"> (band: {formatPercent(data.band.raisePct)})</span>}
+							{formatAmount(data.raiseAmount)}
+							{data.raiseAmount !== data.band.raiseAmount && <span className="muted"> (band: {formatAmount(data.band.raiseAmount)})</span>}
 						</dd>
 						<dt>Bonus</dt>
 						<dd>
-							{formatPercent(data.bonusPct)}
-							{data.bonusPct !== data.band.bonusPct && <span className="muted"> (band: {formatPercent(data.band.bonusPct)})</span>}
+							{formatAmount(data.bonusAmount)}
+							{data.bonusAmount !== data.band.bonusAmount && <span className="muted"> (band: {formatAmount(data.band.bonusAmount)})</span>}
 						</dd>
 						{data.reason && (
 							<>
@@ -175,15 +186,15 @@ export function ProposalModal({ cycleId, proposalId, userName, onClose }: Propos
 							{mode === 'adjust' && (
 								<div className="form__row">
 									<TextField
-										label="Raise (%)"
-										inputMode="decimal"
+										label="Raise (₪ / month)"
+										inputMode="numeric"
 										value={raiseText}
 										error={errors.raise}
 										onChange={(e) => setRaiseText(e.target.value)}
 									/>
 									<TextField
-										label="Bonus (%)"
-										inputMode="decimal"
+										label="Bonus (₪)"
+										inputMode="numeric"
 										value={bonusText}
 										error={errors.bonus}
 										onChange={(e) => setBonusText(e.target.value)}

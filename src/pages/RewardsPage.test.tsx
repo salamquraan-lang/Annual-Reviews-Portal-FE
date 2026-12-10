@@ -90,7 +90,9 @@ describe('RewardsPage', () => {
 			);
 			setup('/rewards?cycle=2');
 			expect(await within(await screen.findByRole('region', { name: 'Reward bands' })).findByText('6.00 to 10.00 (included)')).toBeInTheDocument();
-			expect(within(bandsCard()).getByText('2.5%')).toBeInTheDocument();
+			expect(within(bandsCard()).getByText('₪1,000')).toBeInTheDocument();
+			expect(within(bandsCard()).getByText('₪7,000')).toBeInTheDocument();
+			expect(within(bandsCard()).getByRole('columnheader', { name: 'Manager raise / month' })).toBeInTheDocument();
 			expect(within(bandsCard()).getByText('No band covers the scores from 6.00 to 7.00.')).toBeInTheDocument();
 		});
 
@@ -112,13 +114,19 @@ describe('RewardsPage', () => {
 
 			await user.clear(within(dialog).getByLabelText('Maximum score'));
 			await user.type(within(dialog).getByLabelText('Maximum score'), '10');
-			await user.type(within(dialog).getByLabelText('Raise (%)'), '4');
-			await user.type(within(dialog).getByLabelText('Bonus (%)'), '1.5');
-			vi.mocked(rewardsApi.createBand).mockResolvedValue({ id: 3, cycleId: 2, minScore: 8, maxScore: 10, raisePct: 4, bonusPct: 1.5 });
+			await user.type(within(dialog).getByLabelText('Manager raise (₪ / month)'), '3,500');
+			await user.type(within(dialog).getByLabelText('Manager bonus (₪)'), '10,000');
+			await user.type(within(dialog).getByLabelText('Employee raise (₪ / month)'), '400');
+			await user.type(within(dialog).getByLabelText('Employee bonus (₪)'), '1,500');
 			await user.click(within(dialog).getByRole('button', { name: 'Add band' }));
-			await waitFor(() =>
-				expect(rewardsApi.createBand).toHaveBeenCalledWith(2, { minScore: 8, maxScore: 10, raisePct: 4, bonusPct: 1.5 }),
-			);
+			expect(within(dialog).getByText('A raise from 0 to 3,000 a month, in whole shekels.')).toBeInTheDocument();
+
+			await user.clear(within(dialog).getByLabelText('Manager raise (₪ / month)'));
+			await user.type(within(dialog).getByLabelText('Manager raise (₪ / month)'), '1,000');
+			const amounts = { managerRaiseAmount: 1000, managerBonusAmount: 10000, employeeRaiseAmount: 400, employeeBonusAmount: 1500 };
+			vi.mocked(rewardsApi.createBand).mockResolvedValue({ id: 3, cycleId: 2, minScore: 8, maxScore: 10, ...amounts });
+			await user.click(within(dialog).getByRole('button', { name: 'Add band' }));
+			await waitFor(() => expect(rewardsApi.createBand).toHaveBeenCalledWith(2, { minScore: 8, maxScore: 10, ...amounts }));
 			await waitFor(() => expect(vi.mocked(rewardsApi.bands).mock.calls.filter(([id]) => id === 2)).toHaveLength(2));
 		});
 
@@ -178,13 +186,13 @@ describe('RewardsPage', () => {
 			expect(within(dialog).getByText('Enter a reason.')).toBeInTheDocument();
 			expect(within(dialog).getByText('Change the raise, the bonus or both.')).toBeInTheDocument();
 
-			const raise = within(dialog).getByLabelText('Raise (%)');
+			const raise = within(dialog).getByLabelText('Raise (₪ / month)');
 			await user.clear(raise);
-			await user.type(raise, '4');
+			await user.type(raise, '450');
 			await user.type(within(dialog).getByLabelText('Reason'), 'Market adjustment.');
-			vi.mocked(rewardsApi.adjust).mockResolvedValue(makeProposal({ raisePct: 4, adjusted: true, reason: 'Market adjustment.' }));
+			vi.mocked(rewardsApi.adjust).mockResolvedValue(makeProposal({ raiseAmount: 450, adjusted: true, reason: 'Market adjustment.' }));
 			await user.click(within(dialog).getByRole('button', { name: 'Save adjustment' }));
-			await waitFor(() => expect(rewardsApi.adjust).toHaveBeenCalledWith(31, { raisePct: 4, reason: 'Market adjustment.' }));
+			await waitFor(() => expect(rewardsApi.adjust).toHaveBeenCalledWith(31, { raiseAmount: 450, reason: 'Market adjustment.' }));
 		});
 
 		it('needs a reason to reverse a decision', async () => {

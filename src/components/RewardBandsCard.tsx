@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useDeleteBand, useRewardBands } from '../hooks/useRewards';
 import type { Band } from '../types/rewards';
 import { errorMessage } from '../utils/questionBank';
-import { formatPercent, formatScore, MAX_SCORE } from '../utils/scoring';
+import { formatAmount, formatScore, MAX_SCORE } from '../utils/scoring';
 import { BandFormModal } from './BandFormModal';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Alert } from './FormControls';
@@ -37,7 +37,9 @@ export function RewardBandsCard({ cycleId }: RewardBandsCardProps) {
 				)}
 			</div>
 			<p className="muted small">
-				The raise and bonus each final score earns. Scores are out of 10. The bands must cover 2.00 to 10.00 with no gaps or
+				The raise and bonus each final score earns, in shekels. People with the manager role get the manager
+				amounts; everyone else gets the employee amounts. A raise is added to the monthly salary; a bonus is paid
+				once. Scores are out of 10. The bands must cover 2.00 to 10.00 with no gaps or
 				overlaps before the cycle can be finalized.
 				{!editable && data && ' The cycle is finalized, so the bands cannot change any more.'}
 			</p>
@@ -63,8 +65,10 @@ export function RewardBandsCard({ cycleId }: RewardBandsCardProps) {
 							<thead>
 								<tr>
 									<th scope="col">Final score</th>
-									<th scope="col">Raise</th>
-									<th scope="col">Bonus</th>
+									<th scope="col">Manager raise / month</th>
+									<th scope="col">Manager bonus</th>
+									<th scope="col">Employee raise / month</th>
+									<th scope="col">Employee bonus</th>
 									{editable && (
 										<th scope="col">
 											<span className="visually-hidden">Actions</span>
@@ -75,7 +79,7 @@ export function RewardBandsCard({ cycleId }: RewardBandsCardProps) {
 							<tbody>
 								{data.items.length === 0 ? (
 									<tr>
-										<td colSpan={editable ? 4 : 3} className="table__empty">
+										<td colSpan={editable ? 6 : 5} className="table__empty">
 											<p>No bands yet.</p>
 										</td>
 									</tr>
@@ -83,8 +87,10 @@ export function RewardBandsCard({ cycleId }: RewardBandsCardProps) {
 									data.items.map((band) => (
 										<tr key={band.id}>
 											<td>{rangeText(band)}</td>
-											<td>{formatPercent(band.raisePct)}</td>
-											<td>{formatPercent(band.bonusPct)}</td>
+											<td>{formatAmount(band.managerRaiseAmount)}</td>
+											<td>{formatAmount(band.managerBonusAmount)}</td>
+											<td>{formatAmount(band.employeeRaiseAmount)}</td>
+											<td>{formatAmount(band.employeeBonusAmount)}</td>
 											{editable && (
 												<td className="table__actions">
 													<button

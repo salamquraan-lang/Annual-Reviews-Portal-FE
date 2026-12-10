@@ -8,7 +8,7 @@ import type { Cycle } from '../types/cycles';
 import { PROPOSAL_STATUSES, PROPOSAL_STATUS_LABELS } from '../types/rewards';
 import type { ProposalStatus } from '../types/rewards';
 import { errorMessage } from '../utils/questionBank';
-import { formatPercent, formatScore } from '../utils/scoring';
+import { formatAmount, formatScore } from '../utils/scoring';
 
 const PAGE_SIZE = 20;
 
@@ -96,7 +96,7 @@ export function RewardProposalsSection({ cycle }: { cycle: Cycle }) {
 											<th scope="col">Name</th>
 											<th scope="col">Department</th>
 											<th scope="col">Final score</th>
-											<th scope="col">Raise</th>
+											<th scope="col">Raise / month</th>
 											<th scope="col">Bonus</th>
 											<th scope="col">Status</th>
 										</tr>
@@ -122,8 +122,8 @@ export function RewardProposalsSection({ cycle }: { cycle: Cycle }) {
 													</td>
 													<td>{proposal.department.name}</td>
 													<td className="table__strong">{formatScore(proposal.finalScore)}</td>
-													<td>{formatPercent(proposal.raisePct)}</td>
-													<td>{formatPercent(proposal.bonusPct)}</td>
+													<td>{formatAmount(proposal.raiseAmount)}</td>
+													<td>{formatAmount(proposal.bonusAmount)}</td>
 													<td>
 														<ProposalStatusBadge status={proposal.status} />
 													</td>
