@@ -1520,3 +1520,11 @@ a.btn--primary:hover {
 	margin-top: 0.25rem !important;
 	white-space: pre-wrap;
 }
+
+/* The temporary password shown once on the Users page. */
+.temp-password {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	font-size: 1.1rem;
+}

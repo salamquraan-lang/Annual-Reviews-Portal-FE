@@ -8,6 +8,7 @@ import { VerifyEmailPage } from './pages/VerifyEmailPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
+import { UsersPage } from './pages/UsersPage';
 import { RequireRole } from './auth/RequireRole';
 import { AppLayout } from './components/AppLayout';
 import { CyclesPage } from './pages/CyclesPage';
@@ -57,6 +58,10 @@ export function App() {
 							<Route
 								path="/departments"
 								element={<RequireRole roles={['admin', 'super_admin']}><DepartmentsPage /></RequireRole>}
+							/>
+							<Route
+								path="/users"
+								element={<RequireRole roles={['admin', 'super_admin']}><UsersPage /></RequireRole>}
 							/>
 							<Route path="/cycles" element={<RequireRole roles={['admin']}><CyclesPage /></RequireRole>} />
 							<Route path="/cycles/:id" element={<RequireRole roles={['admin']}><CycleDetailPage /></RequireRole>} />
