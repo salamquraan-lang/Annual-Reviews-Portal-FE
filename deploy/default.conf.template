@@ -1,0 +1,32 @@
+# nginx fills in ${BACKEND_URL} and ${BACKEND_HOST} from the environment when the container starts.
+#   BACKEND_URL   https://backend.example.com   (no path, no trailing slash)
+#   BACKEND_HOST  backend.example.com
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy no-referrer always;
+
+    location /api/ {
+        proxy_pass ${BACKEND_URL};
+        proxy_set_header Host ${BACKEND_HOST};
+        proxy_ssl_server_name on;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+
+    # Built files have hashed names, so they can be cached for long. ("expires" instead of add_header, so the
+    # security headers above still apply: a location with its own add_header drops the server's.)
+    location /assets/ {
+        expires 1y;
+    }
+
+    # Every other path is a page of the single-page app.
+    location / {
+        try_files $uri /index.html;
+        expires -1;
+    }
+}
