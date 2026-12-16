@@ -6,6 +6,7 @@ import { CycleDangerZone } from '../components/CycleDangerZone';
 import { CycleFormModal } from '../components/CycleFormModal';
 import { CycleLifecycle } from '../components/CycleLifecycle';
 import { CycleStatusBadge } from '../components/CycleStatusBadge';
+import { NotInCyclePanel } from '../components/NotInCyclePanel';
 import { ReadinessPanel } from '../components/ReadinessPanel';
 import { useCycle } from '../hooks/useCycles';
 import { CYCLE_TYPE_LABELS } from '../types/cycles';
@@ -54,6 +55,9 @@ export function CycleDetailPage() {
 				<h1>{cycle.name}</h1>
 				<div className="page-header__actions">
 					<CycleStatusBadge status={cycle.status} />
+					<Link className="button" to={`/cycles/${cycle.id}/templates`}>
+						Review forms
+					</Link>
 					{actions.includes('edit') && (
 						<button type="button" className="button" onClick={() => setDialog('edit')}>
 							Edit
@@ -75,6 +79,8 @@ export function CycleDetailPage() {
 			<CycleLifecycle cycle={cycle} />
 
 			{actions.includes('readiness') && <ReadinessPanel cycleId={cycle.id} />}
+
+			{cycle.status === 'open' && <NotInCyclePanel cycleId={cycle.id} />}
 
 			<section className="card" aria-labelledby="cycle-details-heading">
 				<h2 id="cycle-details-heading">Details</h2>
