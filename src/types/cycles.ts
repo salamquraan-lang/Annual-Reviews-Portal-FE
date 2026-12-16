@@ -32,11 +32,22 @@ export interface CycleListParams {
 export interface ReadinessProblem {
 	code: string;
 	message: string;
+	userId?: number;
 }
 
 export interface Readiness {
+	/** True when nothing blocks the opening. People who will be left out do not block it. */
 	ready: boolean;
 	problems: ReadinessProblem[];
+	/**
+	 * People who will not be in the cycle, and why. The three fields below are missing from a
+	 * server older than the hire-date rules, so the page treats a missing value as none.
+	 */
+	warnings?: ReadinessProblem[];
+	/** Everyone who will be left out, listed or not. */
+	skippedCount?: number;
+	/** How many of them were hired less than six months before the cycle starts. */
+	tooNewCount?: number;
 }
 
 export interface FinalizeWarning {
