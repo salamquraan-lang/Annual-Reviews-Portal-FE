@@ -13,6 +13,7 @@ import { CYCLE_STATUSES, CYCLE_STATUS_LABELS } from '../types/cycles';
 import type { Cycle, CycleStatus, FinalizeWarning } from '../types/cycles';
 import { allowedActions } from '../utils/cycles';
 import { ConfirmDialog } from './ConfirmDialog';
+import { FinalizeBandsNotice } from './FinalizeBandsNotice';
 import { FinalizeResultDialog } from './FinalizeResultDialog';
 
 type LifecycleAction = 'open' | 'close' | 'reopen' | 'finalize';
@@ -217,6 +218,7 @@ export function CycleLifecycle({ cycle }: CycleLifecycleProps) {
 							listed in Readiness. After the cycle opens, you can add the ones who qualify.
 						</p>
 					)}
+					{active === 'finalize' && !error && <FinalizeBandsNotice cycleId={cycle.id} />}
 				</ConfirmDialog>
 			)}
 
