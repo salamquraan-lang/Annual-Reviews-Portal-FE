@@ -13,7 +13,10 @@ import {
 	validateCycleForm,
 } from '../utils/cycles';
 import type { CycleFormErrors, CycleFormField, CycleFormValues } from '../utils/cycles';
+import { applyStart, blankCycleValues } from '../utils/cycleStart';
+import type { StartMode } from '../utils/cycleStart';
 import { ConfirmDialog } from './ConfirmDialog';
+import { CycleStartFrom } from './CycleStartFrom';
 import { Alert, TextField } from './FormControls';
 import { Modal } from './Modal';
 import { SelectField } from './SelectField';
@@ -46,13 +49,7 @@ const SUBMIT_LABELS: Record<CycleFormMode['kind'], string> = {
 function initialValues(mode: CycleFormMode): CycleFormValues {
 	if (mode.kind === 'edit') return toFormValues(mode.cycle);
 	if (mode.kind === 'copy') return toFormValues(suggestCopy(mode.source));
-	return {
-		name: '',
-		type: 'annual',
-		year: String(new Date().getFullYear()),
-		startDate: '',
-		endDate: '',
-	};
+	return blankCycleValues();
 }
 
 export function CycleFormModal({ mode, onClose, onSaved }: CycleFormModalProps) {
@@ -64,16 +61,35 @@ export function CycleFormModal({ mode, onClose, onSaved }: CycleFormModalProps) 
 	const [errors, setErrors] = useState<CycleFormErrors>({});
 	const [formError, setFormError] = useState<string | null>(null);
 	const [yearWarning, setYearWarning] = useState<string | null>(null);
+	const [startMode, setStartMode] = useState<StartMode>('empty');
+	const [source, setSource] = useState<Cycle | null>(null);
+	const [sourceError, setSourceError] = useState<string | null>(null);
 	const isPending = create.isPending || update.isPending || copy.isPending;
 	const isEdit = mode.kind === 'edit';
 
 	useEffect(() => {
-		formRef.current?.querySelector<HTMLElement>('input')?.focus();
+		formRef.current?.querySelector<HTMLElement>('input:not([type="radio"])')?.focus();
 	}, []);
 
 	function setField<K extends CycleFormField>(field: K, value: CycleFormValues[K]) {
 		setValues((v) => ({ ...v, [field]: value }));
 		setErrors((e) => ({ ...e, [field]: undefined }));
+	}
+
+	function changeStartMode(next: StartMode) {
+		setStartMode(next);
+		setSourceError(null);
+		if (next === 'empty' && source) {
+			setValues((v) => applyStart(v, source, null));
+			setSource(null);
+		}
+	}
+
+	function changeSource(next: Cycle | null) {
+		setValues((v) => applyStart(v, source, next));
+		setErrors({});
+		setSourceError(null);
+		setSource(next);
 	}
 
 	function applyServerError(err: unknown) {
@@ -97,6 +113,11 @@ export function CycleFormModal({ mode, onClose, onSaved }: CycleFormModalProps) 
 				);
 				return;
 			case 'CYCLE_NOT_FOUND':
+				if (mode.kind === 'create' && source) {
+					setSource(null);
+					setSourceError('That cycle no longer exists. Choose another one.');
+					return;
+				}
 				setFormError('This cycle no longer exists. Close this form and refresh the list.');
 				return;
 			case 'VALIDATION_ERROR': {
@@ -133,6 +154,8 @@ export function CycleFormModal({ mode, onClose, onSaved }: CycleFormModalProps) 
 				await update.mutateAsync({ id: mode.cycle.id, data });
 			} else if (mode.kind === 'copy') {
 				saved = await copy.mutateAsync({ id: mode.source.id, data: input });
+			} else if (source) {
+				saved = await copy.mutateAsync({ id: source.id, data: input });
 			} else {
 				saved = await create.mutateAsync(input);
 			}
@@ -149,7 +172,9 @@ export function CycleFormModal({ mode, onClose, onSaved }: CycleFormModalProps) 
 
 		const clientErrors = validateCycleForm(values);
 		setErrors(clientErrors);
-		if (Object.keys(clientErrors).length > 0) return;
+		const missingSource = mode.kind === 'create' && startMode === 'copy' && !source;
+		setSourceError(missingSource ? 'Choose a cycle to copy from.' : null);
+		if (Object.keys(clientErrors).length > 0 || missingSource) return;
 
 		const warning = cycleYearWarning(values);
 		if (warning) {
@@ -174,6 +199,16 @@ export function CycleFormModal({ mode, onClose, onSaved }: CycleFormModalProps) 
 				<form ref={formRef} className="form" onSubmit={handleSubmit} noValidate>
 					{mode.kind === 'copy' && (
 						<Alert kind="info">This creates a new draft based on {mode.source.name}.</Alert>
+					)}
+
+					{mode.kind === 'create' && (
+						<CycleStartFrom
+							startMode={startMode}
+							source={source}
+							error={sourceError ?? undefined}
+							onModeChange={changeStartMode}
+							onSourceChange={changeSource}
+						/>
 					)}
 
 					<TextField
@@ -233,7 +268,7 @@ export function CycleFormModal({ mode, onClose, onSaved }: CycleFormModalProps) 
 							Cancel
 						</button>
 						<button type="submit" className="button button--primary" disabled={isPending}>
-							{isPending ? 'Saving…' : SUBMIT_LABELS[mode.kind]}
+							{isPending ? 'Saving…' : source ? SUBMIT_LABELS.copy : SUBMIT_LABELS[mode.kind]}
 						</button>
 					</div>
 				</form>
