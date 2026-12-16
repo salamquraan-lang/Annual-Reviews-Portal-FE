@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { useCycleReadiness } from '../hooks/useCycles';
 import { Alert } from './FormControls';
+import { LeftOutPeople } from './LeftOutPeople';
 
 interface ReadinessPanelProps {
 	cycleId: number;
@@ -41,6 +42,8 @@ export function ReadinessPanel({ cycleId }: ReadinessPanelProps) {
 						)}
 					</Alert>
 				))}
+
+			{data && !isError && <LeftOutPeople readiness={data} />}
 
 			<div className="readiness-card__actions">
 				<Link className="button" to={`/cycles/${cycleId}/templates`}>
