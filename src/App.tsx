@@ -19,6 +19,8 @@ import { MyResultsPage } from './pages/MyResultsPage';
 import { RewardsPage } from './pages/RewardsPage';
 import { ScoringPage } from './pages/ScoringPage';
 import { TeamResultsPage } from './pages/TeamResultsPage';
+import { MyReviewsPage } from './pages/MyReviewsPage';
+import { ReviewFormPage } from './pages/ReviewFormPage';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './api/queryClient';
 import type { Role } from './types/auth';
@@ -81,6 +83,8 @@ export function App() {
 								element={<RequireRole roles={MY_RESULTS_ROLES}><MyResultPage /></RequireRole>}
 							/>
 							<Route path="/team" element={<RequireRole roles={['manager']}><TeamResultsPage /></RequireRole>} />
+							<Route path="/my-reviews" element={<MyReviewsPage />} />
+							<Route path="/reviews/:assignmentId" element={<ReviewFormPage />} />
 						</Route>
 						<Route path="/home" element={<Navigate to="/" replace />} />
 						<Route path="*" element={<NotFound />} />
