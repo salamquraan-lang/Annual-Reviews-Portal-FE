@@ -54,6 +54,9 @@ export function CycleDetailPage() {
 				<h1>{cycle.name}</h1>
 				<div className="page-header__actions">
 					<CycleStatusBadge status={cycle.status} />
+					<Link className="button" to={`/cycles/${cycle.id}/templates`}>
+						Review forms
+					</Link>
 					{actions.includes('edit') && (
 						<button type="button" className="button" onClick={() => setDialog('edit')}>
 							Edit
