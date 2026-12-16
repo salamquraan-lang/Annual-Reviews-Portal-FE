@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ApiError } from '../api/client';
-import { useAddParticipant, useNotInCycle } from '../hooks/useParticipants';
+import { useAddParticipant } from '../hooks/useParticipantMutations';
+import { useNotInCycle } from '../hooks/useParticipants';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import {
 	NOT_IN_CYCLE_FILTERS,
