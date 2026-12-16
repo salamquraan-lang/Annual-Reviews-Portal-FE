@@ -28,6 +28,9 @@ export function CycleLinks({ cycle }: CycleLinksProps) {
 						</li>
 					</>
 				)}
+				<li>
+					<Link to={`/audit-log/cycles/${cycle.id}`}>History</Link>
+				</li>
 			</ul>
 			{cycle.status === 'draft' && (
 				<p className="muted small">People, assignments and peers appear when the cycle opens.</p>
