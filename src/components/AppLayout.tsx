@@ -17,8 +17,10 @@ const NAV_ITEMS: NavItem[] = [
 	{ label: 'Question bank', to: '/question-bank', roles: ['admin'] },
 	{ label: 'Scoring', to: '/scoring', roles: ['admin'] },
 	{ label: 'Rewards', to: '/rewards', roles: ['admin'] },
+	{ label: 'Audit log', to: '/audit-log', roles: ['admin', 'super_admin'] },
 	{ label: 'My results', to: '/my-results', roles: ['employee', 'manager', 'admin'] },
 	{ label: 'My team', to: '/team', roles: ['manager'] },
+	{ label: 'Team reviews', to: '/team-reviews', roles: ['manager'] },
 ];
 
 export function AppLayout() {

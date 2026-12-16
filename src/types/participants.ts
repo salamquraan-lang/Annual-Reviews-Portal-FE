@@ -1,3 +1,157 @@
+import type { ReviewType } from './questionBank';
+import type { AssignmentStatus, UserRef } from './reviews';
+
+export interface UserState extends UserRef {
+	isActive: boolean;
+}
+
+export interface DepartmentRef {
+	id: number;
+	name: string;
+}
+
+/** One person in a cycle. Department and manager are the snapshot from the day the cycle opened. */
+export interface Participant {
+	user: UserState;
+	department: DepartmentRef;
+	manager: UserRef | null;
+	createdAt: string;
+}
+
+export interface ParticipantAssignment {
+	id: number;
+	reviewType: ReviewType;
+	status: AssignmentStatus;
+	submittedAt: string | null;
+	reviewer: UserRef;
+	reviewee: UserRef;
+}
+
+export interface ParticipantDetail extends Participant {
+	assignmentsAsReviewer: ParticipantAssignment[];
+	assignmentsAsReviewee: ParticipantAssignment[];
+}
+
+export interface DepartmentChange {
+	from: DepartmentRef;
+	to: DepartmentRef;
+}
+
+export interface ManagerChange {
+	from: UserRef | null;
+	to: UserRef | null;
+}
+
+export interface RefreshChanges {
+	/** Null when that part did not change. */
+	department: DepartmentChange | null;
+	manager: ManagerChange | null;
+	createdAssignmentIds: number[];
+	removedAssignmentIds: number[];
+}
+
+export interface RefreshResponse extends ParticipantDetail {
+	changes: RefreshChanges;
+}
+
+/** One review the server will discard. It comes in the details of a 409 DISCARD_NOT_CONFIRMED. */
+export interface DiscardItem {
+	assignmentId: number;
+	reviewType: ReviewType;
+	status: AssignmentStatus;
+	reviewer: UserRef;
+	reviewee: UserRef;
+}
+
+export interface ParticipantListParams {
+	departmentId?: number;
+	managerId?: number;
+	search?: string;
+	page?: number;
+	pageSize?: number;
+}
+
+export interface AssignmentListParams {
+	reviewType?: ReviewType;
+	status?: AssignmentStatus;
+	reviewerId?: number;
+	revieweeId?: number;
+	userId?: number;
+	departmentId?: number;
+	page?: number;
+	pageSize?: number;
+}
+
+// ---- Peers ----
+
+export interface PeerItem {
+	assignmentId: number;
+	peer: UserRef;
+	status: AssignmentStatus;
+}
+
+/** The answer of choosing and removing a peer: the whole list after the change. */
+export interface PeerList {
+	reviewee: UserRef;
+	count: number;
+	items: PeerItem[];
+}
+
+export interface PeerCandidate {
+	user: UserRef;
+	department: DepartmentRef;
+}
+
+export interface CandidateParams {
+	search?: string;
+	departmentId?: number;
+	page?: number;
+	pageSize?: number;
+}
+
+export interface PeerGap {
+	user: UserRef;
+	department: DepartmentRef;
+	manager: UserRef;
+	peerCount: number;
+	/** How many peers are still needed to reach three. */
+	missing: number;
+}
+
+export interface PeerGapParams {
+	departmentId?: number;
+	managerId?: number;
+	page?: number;
+	pageSize?: number;
+}
+
+// ---- Team (the manager's view) ----
+
+export interface TeamManagerReview {
+	assignmentId: number;
+	status: AssignmentStatus;
+	submittedAt: string | null;
+}
+
+export interface TeamMember {
+	user: UserState;
+	selfAssignmentId: number;
+	selfStatus: AssignmentStatus;
+	/** The review the manager writes about this person. Null when the manager is not in the cycle. */
+	manager: TeamManagerReview | null;
+	peers: { chosen: number; submitted: number };
+}
+
+export interface TeamMemberDetail extends Omit<TeamMember, 'peers'> {
+	peers: { chosen: number; submitted: number; items: PeerItem[] };
+}
+
+export interface TeamList {
+	items: TeamMember[];
+}
+
+// ---- People who are not in the cycle (PART-5 and PART-6) ----
+
 export type NotInCycleReason =
 	| 'USER_TOO_NEW'
 	| 'USER_WITHOUT_DEPARTMENT'
