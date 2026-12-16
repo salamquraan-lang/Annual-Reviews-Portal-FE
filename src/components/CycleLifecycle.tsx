@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiError } from '../api/client';
+import { useCycleReadiness } from '../hooks/useCycles';
 import {
 	useCloseCycle,
 	useFinalizeCycle,
@@ -31,7 +32,7 @@ const ACTION_COPY: Record<LifecycleAction, ActionCopy> = {
 		title: 'Open this cycle?',
 		label: 'Open cycle',
 		busy: 'Opening…',
-		text: "Opening takes a snapshot of every active user's department and manager and creates the review assignments. Only one cycle can be open at a time.",
+		text: 'Opening takes a snapshot of the department and manager of every active person who qualifies, and creates their review assignments. Only one cycle can be open at a time.',
 		strong: false,
 	},
 	close: {
@@ -131,6 +132,9 @@ export function CycleLifecycle({ cycle }: CycleLifecycleProps) {
 	const [active, setActive] = useState<LifecycleAction | null>(null);
 	const [error, setError] = useState<ReactNode>(null);
 	const [finalWarnings, setFinalWarnings] = useState<FinalizeWarning[] | null>(null);
+	// The readiness panel asks the same question. Both share one request.
+	const readiness = useCycleReadiness(cycle.id, cycle.status === 'draft');
+	const leftOut = readiness.data?.skippedCount ?? 0;
 
 	const actions = allowedActions(cycle.status);
 	const currentIndex = CYCLE_STATUSES.indexOf(cycle.status);
@@ -207,6 +211,12 @@ export function CycleLifecycle({ cycle }: CycleLifecycleProps) {
 					onClose={cancel}
 				>
 					{ACTION_COPY[active].text}
+					{active === 'open' && leftOut > 0 && (
+						<p>
+							{leftOut} {leftOut === 1 ? 'person' : 'people'} will not be in this cycle. They are
+							listed in Readiness. After the cycle opens, you can add the ones who qualify.
+						</p>
+					)}
 				</ConfirmDialog>
 			)}
 

@@ -1300,6 +1300,104 @@ a.button:hover {
 	}
 }
 
+/* Cycle form: start from empty forms or a copy */
+.start-from {
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.start-from legend {
+	margin-bottom: 0.35rem;
+	padding: 0;
+	font-size: 0.9rem;
+	font-weight: 500;
+}
+
+.choice {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	column-gap: 0.6rem;
+	row-gap: 0.1rem;
+}
+
+.choice input {
+	margin: 0;
+}
+
+.choice label {
+	font-weight: 500;
+}
+
+.choice__hint {
+	grid-column: 2;
+	margin: 0;
+}
+
+.start-from__source {
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+	margin-left: 1.6rem;
+}
+
+.readiness-card__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+/* People left out of a cycle */
+.left-out {
+	margin-bottom: 1rem;
+	padding: 12px 14px;
+	border: 1px solid rgba(217, 119, 6, 0.45);
+	border-radius: 8px;
+	background: rgba(217, 119, 6, 0.08);
+}
+
+.left-out__title {
+	margin: 0 0 4px;
+	font-size: 1rem;
+}
+
+.left-out h4 {
+	margin: 12px 0 0;
+	font-size: 0.9rem;
+}
+
+.left-out p {
+	margin: 4px 0 0;
+}
+
+.not-in-cycle {
+	margin-bottom: 16px;
+}
+
+.not-in-cycle > p {
+	margin: 4px 0 0;
+}
+
+.not-in-cycle .toolbar {
+	margin-top: 12px;
+}
+
+.not-in-cycle .alert {
+	margin-bottom: 12px;
+}
+
+.cell-hint {
+	display: block;
+	font-size: 0.8rem;
+	opacity: 0.7;
+}
+
 /* Question bank */
 
 .field textarea,
