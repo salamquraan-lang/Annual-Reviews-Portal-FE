@@ -27,6 +27,8 @@ import { ParticipantsPage } from './pages/ParticipantsPage';
 import { ParticipantDetailPage } from './pages/ParticipantDetailPage';
 import { AssignmentsPage } from './pages/AssignmentsPage';
 import { PeerGapsPage } from './pages/PeerGapsPage';
+import { AuditLogPage } from './pages/AuditLogPage';
+import { RecordHistoryPage } from './pages/RecordHistoryPage';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './api/queryClient';
 import type { Role } from './types/auth';
@@ -97,6 +99,8 @@ export function App() {
 							<Route path="/cycles/:id/participants/:userId" element={<RequireRole roles={['admin']}><ParticipantDetailPage /></RequireRole>} />
 							<Route path="/cycles/:id/assignments" element={<RequireRole roles={['admin']}><AssignmentsPage /></RequireRole>} />
 							<Route path="/cycles/:id/peer-gaps" element={<RequireRole roles={['admin']}><PeerGapsPage /></RequireRole>} />
+							<Route path="/audit-log" element={<RequireRole roles={['admin', 'super_admin']}><AuditLogPage /></RequireRole>} />
+							<Route path="/audit-log/:table/:recordKey" element={<RequireRole roles={['admin', 'super_admin']}><RecordHistoryPage /></RequireRole>} />
 						</Route>
 						<Route path="/home" element={<Navigate to="/" replace />} />
 						<Route path="*" element={<NotFound />} />

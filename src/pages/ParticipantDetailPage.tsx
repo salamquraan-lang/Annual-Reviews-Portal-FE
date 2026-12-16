@@ -11,6 +11,7 @@ import { RefreshParticipantDialog } from '../components/RefreshParticipantDialog
 import { useParticipant } from '../hooks/useParticipants';
 import type { Cycle } from '../types/cycles';
 import { peerItemsFromAssignments } from '../utils/peers';
+import { historyPath, participantRecordKey } from '../utils/audit';
 import { formatDay } from '../utils/participants';
 import { parseIdParam } from '../utils/scoring';
 
@@ -73,6 +74,12 @@ function ParticipantContent({ cycle }: { cycle: Cycle }) {
 					</dd>
 					<dt>Joined</dt>
 					<dd>{formatDay(data.createdAt)}</dd>
+					<dt>History</dt>
+					<dd>
+						<Link to={historyPath('cycle_participants', participantRecordKey(cycle.id, data.user.id))}>
+							Changes to this person in this cycle
+						</Link>
+					</dd>
 				</dl>
 				<p className="muted small">
 					Department and manager are the snapshot from the day the cycle opened. Refresh copies today's values.
