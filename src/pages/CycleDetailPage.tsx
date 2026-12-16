@@ -5,6 +5,7 @@ import { ChangeEndDateModal } from '../components/ChangeEndDateModal';
 import { CycleDangerZone } from '../components/CycleDangerZone';
 import { CycleFormModal } from '../components/CycleFormModal';
 import { CycleLifecycle } from '../components/CycleLifecycle';
+import { CycleLinks } from '../components/CycleLinks';
 import { CycleStatusBadge } from '../components/CycleStatusBadge';
 import { NotInCyclePanel } from '../components/NotInCyclePanel';
 import { ReadinessPanel } from '../components/ReadinessPanel';
@@ -97,6 +98,8 @@ export function CycleDetailPage() {
 					<dd>{formatDate(cycle.endDate)}</dd>
 				</dl>
 			</section>
+
+			<CycleLinks cycle={cycle} />
 
 			{actions.includes('delete') && <CycleDangerZone cycle={cycle} />}
 

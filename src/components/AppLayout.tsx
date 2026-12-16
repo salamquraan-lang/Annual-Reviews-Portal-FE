@@ -19,6 +19,7 @@ const NAV_ITEMS: NavItem[] = [
 	{ label: 'Rewards', to: '/rewards', roles: ['admin'] },
 	{ label: 'My results', to: '/my-results', roles: ['employee', 'manager', 'admin'] },
 	{ label: 'My team', to: '/team', roles: ['manager'] },
+	{ label: 'Team reviews', to: '/team-reviews', roles: ['manager'] },
 ];
 
 export function AppLayout() {
