@@ -1,3 +1,4 @@
+import type { SortState } from './sorting';
 import type { CycleStatus } from './cycles';
 import type { ReviewType } from './questionBank';
 
@@ -37,7 +38,9 @@ export interface ScoreWeights extends ScoreWeightsInput {
 	editable: boolean;
 }
 
-export interface ResultListParams {
+export type ResultSortField = 'name' | 'department' | 'manager' | 'calculatedScore' | 'finalScore';
+
+export interface ResultListParams extends SortState<ResultSortField> {
 	departmentId?: number;
 	managerId?: number;
 	adjusted?: boolean;

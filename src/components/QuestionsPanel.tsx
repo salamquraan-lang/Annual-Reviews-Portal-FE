@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useArchiveQuestion, useCriteria, useDeleteQuestion, useQuestions } from '../hooks/useQuestionBank';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
-import type { QuestionKind, QuestionListItem } from '../types/questionBank';
+import { useSort } from '../hooks/useSort';
+import type { QuestionKind, QuestionListItem, QuestionSortField } from '../types/questionBank';
 import { KIND_LABELS, errorMessage } from '../utils/questionBank';
 import { CYCLE_STATUS_LABELS } from '../types/cycles';
 import { Badge } from './Badge';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Pagination } from './Pagination';
+import { SortableHeader } from './SortableHeader';
 import { QuestionFormModal } from './QuestionFormModal';
 import type { QuestionFormMode } from './QuestionFormModal';
 
@@ -31,6 +33,8 @@ export function QuestionsPanel({ criterionId, onCriterionChange, creating, onClo
 	const [used, setUsed] = useState<UsedFilter>('all');
 	const [showArchived, setShowArchived] = useState(false);
 	const [page, setPage] = useState(1);
+	// A new sort starts again from the first page.
+	const { sort, toggle: toggleSort } = useSort<QuestionSortField>(() => setPage(1));
 	const [form, setForm] = useState<{ mode: QuestionFormMode; question: QuestionListItem } | null>(null);
 	const [deleting, setDeleting] = useState<QuestionListItem | null>(null);
 	const [actionError, setActionError] = useState<string | null>(null);
@@ -44,6 +48,7 @@ export function QuestionsPanel({ criterionId, onCriterionChange, creating, onClo
 		search: debouncedSearch || undefined,
 		page,
 		pageSize: PAGE_SIZE,
+		...sort,
 	});
 
 	const hasFilters = search.trim() !== '' || criterionId !== '' || kind !== '' || used !== 'all' || showArchived;
@@ -156,9 +161,15 @@ export function QuestionsPanel({ criterionId, onCriterionChange, creating, onClo
 						<table className="table">
 							<thead>
 								<tr>
-									<th>Question</th>
-									<th>Criterion</th>
-									<th>Type</th>
+									<SortableHeader field="text" sort={sort} onSort={toggleSort}>
+										Question
+									</SortableHeader>
+									<SortableHeader field="criterion" sort={sort} onSort={toggleSort}>
+										Criterion
+									</SortableHeader>
+									<SortableHeader field="kind" sort={sort} onSort={toggleSort}>
+										Type
+									</SortableHeader>
 									<th>Last used</th>
 									<th>Actions</th>
 								</tr>
