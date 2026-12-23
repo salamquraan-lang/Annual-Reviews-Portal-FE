@@ -12,6 +12,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
 	{ label: 'Home', to: '/' },
 	{ label: 'My reviews', to: '/my-reviews' },
+	{ label: 'Users', to: '/users', roles: ['admin', 'super_admin'] },
 	{ label: 'Departments', to: '/departments', roles: ['admin', 'super_admin'] },
 	{ label: 'Cycles', to: '/cycles', roles: ['admin'] },
 	{ label: 'Question bank', to: '/question-bank', roles: ['admin'] },
@@ -47,6 +48,9 @@ export function AppLayout() {
 				<div className="topbar__user">
 					<span className="topbar__name">{user.name}</span>
 					<span className="topbar__role">{ROLE_LABELS[user.role]}</span>
+					<NavLink className="btn btn--ghost" to="/change-password">
+						Change password
+					</NavLink>
 					<button className="btn btn--ghost" onClick={onLogout} disabled={busy}>
 						{busy ? 'Logging out…' : 'Log out'}
 					</button>

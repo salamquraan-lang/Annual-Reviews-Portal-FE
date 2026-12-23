@@ -3,11 +3,13 @@ import { Badge } from '../components/Badge';
 import { CycleGate } from '../components/CycleGate';
 import { Pagination } from '../components/Pagination';
 import { ResultDetailModal } from '../components/ResultDetailModal';
+import { SortableHeader } from '../components/SortableHeader';
 import { useDepartmentRows } from '../hooks/useDepartmentRows';
 import { useResults } from '../hooks/useScoring';
+import { useSort } from '../hooks/useSort';
 import type { Cycle } from '../types/cycles';
 import { SCORE_GROUP_LABELS } from '../types/scoring';
-import type { ResultListParams } from '../types/scoring';
+import type { ResultListParams, ResultSortField } from '../types/scoring';
 import { errorMessage } from '../utils/questionBank';
 import { formatScore } from '../utils/scoring';
 
@@ -25,6 +27,8 @@ function ResultsTable({ cycle }: { cycle: Cycle }) {
 	const [hasResult, setHasResult] = useState<YesNo>('');
 	const [adjusted, setAdjusted] = useState<YesNo>('');
 	const [page, setPage] = useState(1);
+	// A new sort starts again from the first page.
+	const { sort, toggle: toggleSort } = useSort<ResultSortField>(() => setPage(1));
 	const [selected, setSelected] = useState<{ id: number; name: string } | null>(null);
 
 	const readable = cycle.status === 'closed' || cycle.status === 'finalized';
@@ -34,6 +38,7 @@ function ResultsTable({ cycle }: { cycle: Cycle }) {
 		adjusted: toBool(adjusted),
 		page,
 		pageSize: PAGE_SIZE,
+		...sort,
 	};
 	const { data, isPending, isError, error, isPlaceholderData } = useResults(cycle.id, params, readable);
 	const hasFilters = departmentId !== undefined || hasResult !== '' || adjusted !== '';
@@ -117,12 +122,20 @@ function ResultsTable({ cycle }: { cycle: Cycle }) {
 						<table className="table">
 							<thead>
 								<tr>
-									<th scope="col">Name</th>
-									<th scope="col">Department</th>
-									<th scope="col">Manager</th>
+									<SortableHeader field="name" sort={sort} onSort={toggleSort}>
+										Name
+									</SortableHeader>
+									<SortableHeader field="department" sort={sort} onSort={toggleSort}>
+										Department
+									</SortableHeader>
+									<SortableHeader field="manager" sort={sort} onSort={toggleSort}>
+										Manager
+									</SortableHeader>
 									<th scope="col">Group</th>
 									<th scope="col">Review types counted</th>
-									<th scope="col">Final score</th>
+									<SortableHeader field="finalScore" sort={sort} onSort={toggleSort}>
+										Final score
+									</SortableHeader>
 								</tr>
 							</thead>
 							<tbody>
