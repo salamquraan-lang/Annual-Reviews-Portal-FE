@@ -1,6 +1,8 @@
+import { Link } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { useCycleReadiness } from '../hooks/useCycles';
 import { Alert } from './FormControls';
+import { LeftOutPeople } from './LeftOutPeople';
 
 interface ReadinessPanelProps {
 	cycleId: number;
@@ -41,9 +43,16 @@ export function ReadinessPanel({ cycleId }: ReadinessPanelProps) {
 					</Alert>
 				))}
 
-			<button type="button" className="button" onClick={() => refetch()} disabled={isFetching}>
-				{isFetching ? 'Checking…' : 'Check again'}
-			</button>
+			{data && !isError && <LeftOutPeople readiness={data} />}
+
+			<div className="readiness-card__actions">
+				<Link className="button" to={`/cycles/${cycleId}/templates`}>
+					Review forms
+				</Link>
+				<button type="button" className="button" onClick={() => refetch()} disabled={isFetching}>
+					{isFetching ? 'Checking…' : 'Check again'}
+				</button>
+			</div>
 		</section>
 	);
 }

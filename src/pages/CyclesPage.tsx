@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { CycleFormModal } from '../components/CycleFormModal';
 import { CycleStatusBadge } from '../components/CycleStatusBadge';
@@ -18,6 +18,7 @@ const PAGE_SIZE = 20;
 const COLUMN_COUNT = 6;
 
 export function CyclesPage() {
+	const navigate = useNavigate();
 	const [searchParams, setSearchParams] = useSearchParams();
 	const filters = parseCycleFilters(searchParams);
 	const page = filters.page ?? 1;
@@ -206,7 +207,13 @@ export function CyclesPage() {
 					)}
 				</>
 			)}
-			{creating && <CycleFormModal mode={{ kind: 'create' }} onClose={() => setCreating(false)} />}
+			{creating && (
+				<CycleFormModal
+					mode={{ kind: 'create' }}
+					onClose={() => setCreating(false)}
+					onSaved={(cycle) => navigate(`/cycles/${cycle.id}`)}
+				/>
+			)}
 		</>
 	);
 }

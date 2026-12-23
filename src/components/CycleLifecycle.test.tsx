@@ -3,12 +3,15 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/client';
 import { cyclesApi } from '../api/cycles';
+import { rewardsApi } from '../api/rewards';
 import { makeCycle } from '../test/fixtures';
 import { renderWithProviders } from '../test/render';
+import { makeBandList } from '../test/scoringFixtures';
 import type { CycleStatus } from '../types/cycles';
 import { CycleLifecycle } from './CycleLifecycle';
 
 vi.mock('../api/cycles');
+vi.mock('../api/rewards');
 
 function setup(status: CycleStatus) {
 	const cycle = makeCycle({ status });
@@ -23,6 +26,8 @@ function dialog() {
 describe('CycleLifecycle', () => {
 	beforeEach(() => {
 		for (const fn of Object.values(cyclesApi)) vi.mocked(fn).mockReset();
+		vi.mocked(rewardsApi.bands).mockReset();
+		vi.mocked(rewardsApi.bands).mockResolvedValue(makeBandList());
 	});
 
 	describe('buttons by status', () => {
@@ -221,6 +226,41 @@ describe('CycleLifecycle', () => {
 		async function startFinalize(user: ReturnType<typeof userEvent.setup>) {
 			await user.click(screen.getByRole('button', { name: 'Finalize cycle' }));
 		}
+
+		it('warns about reward band problems and links to the bands before confirming', async () => {
+			vi.mocked(rewardsApi.bands).mockResolvedValue(
+				makeBandList({
+					problems: [{ code: 'REWARD_BANDS_GAP', message: 'No band covers the scores from 6 to 10.' }],
+				}),
+			);
+			const { user } = setup('closed');
+			await startFinalize(user);
+
+			const alert = await within(dialog()).findByRole('alert');
+			expect(alert).toHaveTextContent('Finalizing will be refused until they are fixed.');
+			expect(within(alert).getByText('No band covers the scores from 6 to 10.')).toBeInTheDocument();
+			expect(within(alert).getByRole('link', { name: 'Fix the reward bands' })).toHaveAttribute(
+				'href',
+				'/rewards?cycle=1',
+			);
+			expect(cyclesApi.finalize).not.toHaveBeenCalled();
+		});
+
+		it('shows no band warning when the bands are complete', async () => {
+			const { user } = setup('closed');
+			await startFinalize(user);
+
+			await waitFor(() => expect(rewardsApi.bands).toHaveBeenCalledWith(1));
+			expect(within(dialog()).queryByRole('alert')).not.toBeInTheDocument();
+			expect(within(dialog()).queryByRole('link', { name: 'Fix the reward bands' })).not.toBeInTheDocument();
+		});
+
+		it('does not read the bands for another action', async () => {
+			const { user } = setup('closed');
+			await user.click(screen.getByRole('button', { name: 'Reopen cycle' }));
+
+			expect(rewardsApi.bands).not.toHaveBeenCalled();
+		});
 
 		it('needs the cycle name typed before it can be confirmed', async () => {
 			const { user } = setup('closed');
