@@ -91,6 +91,26 @@ describe('UsersPage', () => {
 		expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
 	});
 
+	it('sorts the list by a column header', async () => {
+		renderWithProviders(<UsersPage />);
+		await screen.findByText('3 users');
+		const user = userEvent.setup();
+
+		await user.click(screen.getByRole('button', { name: 'Department' }));
+		await waitFor(() =>
+			expect(usersApi.list).toHaveBeenLastCalledWith(
+				expect.objectContaining({ sortBy: 'department', sortDir: 'asc', page: 1 }),
+			),
+		);
+		await user.click(screen.getByRole('button', { name: 'Department' }));
+		await waitFor(() =>
+			expect(usersApi.list).toHaveBeenLastCalledWith(expect.objectContaining({ sortBy: 'department', sortDir: 'desc' })),
+		);
+		expect(screen.getByRole('columnheader', { name: 'Department' })).toHaveAttribute('aria-sort', 'descending');
+		// The manager column is not sortable.
+		expect(screen.queryByRole('button', { name: 'Manager' })).not.toBeInTheDocument();
+	});
+
 	it('changes only the role when only the role changed', async () => {
 		const dialog = await openEdit('Ann Lee');
 		await userEvent.selectOptions(within(dialog).getByLabelText('Role'), 'admin');

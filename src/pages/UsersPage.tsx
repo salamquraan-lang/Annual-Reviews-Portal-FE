@@ -8,6 +8,7 @@ import {
 	type NewUser,
 	type UserDetail,
 	type UserListItem,
+	type UserSortField,
 	type UserUpdate,
 } from '../api/users';
 import { useAuth } from '../auth/AuthContext';
@@ -15,6 +16,8 @@ import { EMAIL_PATTERN } from '../auth/passwordRules';
 import { DepartmentSelect } from '../components/DepartmentSelect';
 import { Modal } from '../components/Modal';
 import { Pagination } from '../components/Pagination';
+import { SortableHeader } from '../components/SortableHeader';
+import { useSort } from '../hooks/useSort';
 import { ROLE_LABELS, type Role } from '../types/auth';
 
 const PAGE_SIZE = 20;
@@ -517,6 +520,8 @@ export function UsersPage() {
 	const [role, setRole] = useState<Role | ''>('');
 	const [status, setStatus] = useState<'' | 'active' | 'inactive'>('active');
 	const [page, setPage] = useState(1);
+	// A new sort starts again from the first page.
+	const { sort, toggle: toggleSort } = useSort<UserSortField>(() => setPage(1));
 	const [creating, setCreating] = useState(false);
 	const [importing, setImporting] = useState(false);
 	const [editingId, setEditingId] = useState<number | null>(null);
@@ -529,6 +534,7 @@ export function UsersPage() {
 		isActive: status === '' ? undefined : status === 'active',
 		page,
 		pageSize: PAGE_SIZE,
+		...sort,
 	};
 	const { data, isPending, isError, error } = useQuery({
 		queryKey: ['users', filters],
@@ -629,12 +635,22 @@ export function UsersPage() {
 						<table className="table">
 							<thead>
 								<tr>
-									<th>Name</th>
-									<th>Email</th>
-									<th>Role</th>
-									<th>Department</th>
+									<SortableHeader field="name" sort={sort} onSort={toggleSort}>
+										Name
+									</SortableHeader>
+									<SortableHeader field="email" sort={sort} onSort={toggleSort}>
+										Email
+									</SortableHeader>
+									<SortableHeader field="role" sort={sort} onSort={toggleSort}>
+										Role
+									</SortableHeader>
+									<SortableHeader field="department" sort={sort} onSort={toggleSort}>
+										Department
+									</SortableHeader>
 									<th>Manager</th>
-									<th>Status</th>
+									<SortableHeader field="isActive" sort={sort} onSort={toggleSort}>
+										Status
+									</SortableHeader>
 									{canWrite ? <th>Actions</th> : null}
 								</tr>
 							</thead>

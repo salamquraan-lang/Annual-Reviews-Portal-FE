@@ -612,6 +612,35 @@ a.btn--primary:hover {
 	opacity: 0.7;
 }
 
+/* A sortable column header (SortableHeader). Looks like the plain header text. */
+.sort-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-transform: inherit;
+	letter-spacing: inherit;
+	cursor: pointer;
+}
+
+.sort-button:hover,
+.sort-button:focus-visible {
+	text-decoration: underline;
+}
+
+.sort-button__arrow {
+	font-size: 0.7rem;
+	opacity: 0.45;
+}
+
+.sort-button--active .sort-button__arrow {
+	opacity: 1;
+}
+
 .table tbody tr:last-child td {
 	border-bottom: none;
 }

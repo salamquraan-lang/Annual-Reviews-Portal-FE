@@ -2,6 +2,7 @@ import { request } from './client';
 import { toQuery } from './query';
 import type { Role } from '../types/auth';
 import type { Page } from '../types/common';
+import type { SortState } from '../types/sorting';
 
 export interface NamedRef {
 	id: number;
@@ -24,7 +25,9 @@ export interface UserDetail extends UserListItem {
 	activeReportCount: number;
 }
 
-export interface UserFilters {
+export type UserSortField = 'name' | 'email' | 'role' | 'department' | 'isActive';
+
+export interface UserFilters extends SortState<UserSortField> {
 	search?: string;
 	role?: Role;
 	isActive?: boolean;
