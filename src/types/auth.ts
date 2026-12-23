@@ -31,6 +31,10 @@ export interface MessageResponse {
   message: string;
 }
 
+export interface ValidResponse {
+  valid: boolean;
+}
+
 export interface FieldError {
   field: string;
   message: string;

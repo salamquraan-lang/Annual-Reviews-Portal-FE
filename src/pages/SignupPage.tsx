@@ -2,9 +2,10 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { authApi } from '../api/auth';
 import { ApiError } from '../api/client';
-import { EMAIL_PATTERN, PASSWORD_RULES, passwordProblem } from '../auth/passwordRules';
+import { EMAIL_PATTERN, passwordProblem } from '../auth/passwordRules';
 import { AuthLayout } from '../components/AuthLayout';
 import { Alert, PasswordField, SubmitButton, TextField } from '../components/FormControls';
+import { PasswordRulesHint } from '../components/PasswordRulesHint';
 import { ResendButton } from '../components/ResendVerification';
 
 type Field = 'name' | 'email' | 'password' | 'confirm';
@@ -100,18 +101,7 @@ export function SignupPage() {
           value={form.password}
           onChange={set('password')}
           error={errors.password}
-          hint={
-            <ul className="rules">
-              {PASSWORD_RULES.filter((r) => r.label !== 'At most 72 characters').map((r) => {
-                const ok = form.password.length > 0 && r.test(form.password);
-                return (
-                  <li key={r.label} className={ok ? 'rules__ok' : undefined}>
-                    <span aria-hidden="true">{ok ? '✓' : '•'}</span> {r.label}
-                  </li>
-                );
-              })}
-            </ul>
-          }
+          hint={<PasswordRulesHint password={form.password} />}
         />
         <PasswordField
           label="Confirm password"
