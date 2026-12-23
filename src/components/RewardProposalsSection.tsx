@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { Pagination } from './Pagination';
 import { ProposalModal } from './ProposalModal';
 import { ProposalStatusBadge } from './ProposalStatusBadge';
+import { SortableHeader } from './SortableHeader';
 import { useDepartmentRows } from '../hooks/useDepartmentRows';
 import { useProposals } from '../hooks/useRewards';
+import { useSort } from '../hooks/useSort';
 import type { Cycle } from '../types/cycles';
 import { PROPOSAL_STATUSES, PROPOSAL_STATUS_LABELS } from '../types/rewards';
-import type { ProposalStatus } from '../types/rewards';
+import type { ProposalSortField, ProposalStatus } from '../types/rewards';
 import { errorMessage } from '../utils/questionBank';
 import { formatAmount, formatScore } from '../utils/scoring';
 
@@ -18,12 +20,14 @@ export function RewardProposalsSection({ cycle }: { cycle: Cycle }) {
 	const [status, setStatus] = useState<ProposalStatus | undefined>(undefined);
 	const [departmentId, setDepartmentId] = useState<number | undefined>(undefined);
 	const [page, setPage] = useState(1);
+	// A new sort starts again from the first page.
+	const { sort, toggle: toggleSort } = useSort<ProposalSortField>(() => setPage(1));
 	const [selected, setSelected] = useState<{ id: number; name: string } | null>(null);
 
 	const finalized = cycle.status === 'finalized';
 	const { data, isPending, isError, error, isPlaceholderData } = useProposals(
 		cycle.id,
-		{ status, departmentId, page, pageSize: PAGE_SIZE },
+		{ status, departmentId, page, pageSize: PAGE_SIZE, ...sort },
 		finalized,
 	);
 	const hasFilters = status !== undefined || departmentId !== undefined;
@@ -93,12 +97,24 @@ export function RewardProposalsSection({ cycle }: { cycle: Cycle }) {
 								<table className="table">
 									<thead>
 										<tr>
-											<th scope="col">Name</th>
-											<th scope="col">Department</th>
-											<th scope="col">Final score</th>
-											<th scope="col">Raise / month</th>
-											<th scope="col">Bonus</th>
-											<th scope="col">Status</th>
+											<SortableHeader field="name" sort={sort} onSort={toggleSort}>
+												Name
+											</SortableHeader>
+											<SortableHeader field="department" sort={sort} onSort={toggleSort}>
+												Department
+											</SortableHeader>
+											<SortableHeader field="score" sort={sort} onSort={toggleSort}>
+												Final score
+											</SortableHeader>
+											<SortableHeader field="raise" sort={sort} onSort={toggleSort}>
+												Raise / month
+											</SortableHeader>
+											<SortableHeader field="bonus" sort={sort} onSort={toggleSort}>
+												Bonus
+											</SortableHeader>
+											<SortableHeader field="status" sort={sort} onSort={toggleSort}>
+												Status
+											</SortableHeader>
 										</tr>
 									</thead>
 									<tbody>

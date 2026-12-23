@@ -1,3 +1,4 @@
+import type { SortState } from './sorting';
 import type { Page } from './common';
 import type { CycleStatus } from './cycles';
 
@@ -66,7 +67,9 @@ export interface QuestionDetail extends Question {
 	usage: QuestionUsage[];
 }
 
-export interface QuestionListParams {
+export type QuestionSortField = 'text' | 'criterion' | 'kind';
+
+export interface QuestionListParams extends SortState<QuestionSortField> {
 	criterionId?: number;
 	kind?: QuestionKind;
 	used?: boolean;

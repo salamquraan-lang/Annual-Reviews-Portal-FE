@@ -162,6 +162,26 @@ describe('RewardsPage', () => {
 			);
 		});
 
+		it('sorts the proposals by a column header', async () => {
+			const user = setup();
+			await screen.findByRole('row', { name: /Ann Lee/ });
+
+			await user.click(screen.getByRole('button', { name: 'Raise / month' }));
+			await waitFor(() =>
+				expect(rewardsApi.proposals).toHaveBeenLastCalledWith(
+					1,
+					expect.objectContaining({ sortBy: 'raise', sortDir: 'asc', page: 1 }),
+				),
+			);
+			await user.click(screen.getByRole('button', { name: 'Raise / month' }));
+			await waitFor(() =>
+				expect(rewardsApi.proposals).toHaveBeenLastCalledWith(
+					1,
+					expect.objectContaining({ sortBy: 'raise', sortDir: 'desc' }),
+				),
+			);
+		});
+
 		it('approves a proposal', async () => {
 			const user = setup();
 			const dialog = await openAnn(user);

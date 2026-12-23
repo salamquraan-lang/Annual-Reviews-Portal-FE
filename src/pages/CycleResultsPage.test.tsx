@@ -116,6 +116,39 @@ describe('CycleResultsPage', () => {
 		expect(within(dialog).queryByRole('button', { name: 'Adjust score' })).not.toBeInTheDocument();
 	});
 
+	it('sorts by a column header and goes back to page 1', async () => {
+		vi.mocked(scoringApi.results).mockResolvedValue({ items: ITEMS, page: 1, pageSize: 20, total: 45 });
+		const user = setup();
+		await screen.findByRole('button', { name: 'Ann Lee' });
+		await user.click(screen.getByRole('button', { name: 'Next' }));
+		await waitFor(() => expect(scoringApi.results).toHaveBeenLastCalledWith(1, expect.objectContaining({ page: 2 })));
+
+		await user.click(screen.getByRole('button', { name: 'Final score' }));
+		await waitFor(() =>
+			expect(scoringApi.results).toHaveBeenLastCalledWith(
+				1,
+				expect.objectContaining({ sortBy: 'finalScore', sortDir: 'asc', page: 1 }),
+			),
+		);
+		expect(screen.getByRole('columnheader', { name: 'Final score' })).toHaveAttribute('aria-sort', 'ascending');
+
+		await user.click(screen.getByRole('button', { name: 'Final score' }));
+		await waitFor(() =>
+			expect(scoringApi.results).toHaveBeenLastCalledWith(
+				1,
+				expect.objectContaining({ sortBy: 'finalScore', sortDir: 'desc' }),
+			),
+		);
+
+		await user.click(screen.getByRole('button', { name: 'Manager' }));
+		await waitFor(() =>
+			expect(scoringApi.results).toHaveBeenLastCalledWith(
+				1,
+				expect.objectContaining({ sortBy: 'manager', sortDir: 'asc' }),
+			),
+		);
+	});
+
 	it('explains that results come with the close', async () => {
 		vi.mocked(cyclesApi.get).mockResolvedValue(makeCycle({ status: 'open' }));
 		setup();

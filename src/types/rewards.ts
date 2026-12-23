@@ -1,3 +1,4 @@
+import type { SortState } from './sorting';
 import type { Ref } from './scoring';
 
 /** Amounts are whole shekels: a raise is added to the monthly salary, a bonus is paid once. */
@@ -42,7 +43,9 @@ export const PROPOSAL_STATUS_LABELS: Record<ProposalStatus, string> = {
 	rejected: 'Rejected',
 };
 
-export interface ProposalListParams {
+export type ProposalSortField = 'name' | 'department' | 'score' | 'raise' | 'bonus' | 'status';
+
+export interface ProposalListParams extends SortState<ProposalSortField> {
 	status?: ProposalStatus;
 	departmentId?: number;
 	page?: number;

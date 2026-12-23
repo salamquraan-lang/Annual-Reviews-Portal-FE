@@ -71,6 +71,24 @@ describe('QuestionsPanel', () => {
 		return userEvent.setup();
 	}
 
+	it('sorts by a column header, and a third click goes back to the usual order', async () => {
+		const user = setup();
+		await screen.findByRole('columnheader', { name: 'Criterion' });
+
+		await user.click(screen.getByRole('button', { name: 'Criterion' }));
+		await waitFor(() =>
+			expect(questionsApi.list).toHaveBeenLastCalledWith(
+				expect.objectContaining({ sortBy: 'criterion', sortDir: 'asc', page: 1 }),
+			),
+		);
+		await user.click(screen.getByRole('button', { name: 'Criterion' }));
+		await waitFor(() =>
+			expect(questionsApi.list).toHaveBeenLastCalledWith(expect.objectContaining({ sortBy: 'criterion', sortDir: 'desc' })),
+		);
+		await user.click(screen.getByRole('button', { name: 'Criterion' }));
+		await waitFor(() => expect(vi.mocked(questionsApi.list).mock.lastCall?.[0]).not.toHaveProperty('sortBy'));
+	});
+
 	it('does not offer Delete for a question a template uses', async () => {
 		vi.mocked(questionsApi.list).mockResolvedValue(
 			page([makeQuestionItem({ id: 1, text: 'Used one.', used: true }), makeQuestionItem({ id: 2, text: 'Free one.' })]),
